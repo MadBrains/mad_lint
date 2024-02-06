@@ -1,0 +1,14 @@
+name: mad_lint
+description: A starting point for Dart libraries or applications.
+version: 1.0.0-alpha
+
+environment:
+  sdk: ^3.2.3
+
+# Add regular dependencies here.
+dependencies:
+  analyzer: 6.2.0
+  analyzer_plugin: ^0.11.3
+  custom_lint_builder: 0.6.0
+  collection: 1.18.0
+  # path: ^1.8.0

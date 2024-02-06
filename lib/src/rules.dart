@@ -1,0 +1,1 @@
+export 'full_mapped_fields.dart';
