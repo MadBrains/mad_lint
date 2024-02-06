@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/source_range.dart';
@@ -19,6 +21,7 @@ class FullMappedFields extends DartLintRule {
 
   @override
   List<Fix> getFixes() => <Fix>[
+        _MissGetterFix(),
         _MissNamingFix(),
         _NotAllFieldsFix(),
       ];
@@ -37,44 +40,54 @@ class FullMappedFields extends DartLintRule {
         final MethodDeclaration? mappedGetter = methods.firstWhereOrNull(
           (MethodDeclaration element) => element.isGetter && element.name.lexeme == _RuleConstants.mappedMethod,
         );
-        if (mappedGetter != null) {
-          final FunctionBody body = mappedGetter.body;
-          if (body is ExpressionFunctionBody) {
-            if (body.expression is! SetOrMapLiteral) {
-              reporter.reportErrorForNode(
-                _generateError(_RuleConstants.missMapError),
-                mappedGetter.body,
-              );
-              return;
-            }
-            final SetOrMapLiteral expression = body.expression as SetOrMapLiteral;
-            final Iterable<MapLiteralEntry> mapEntries = expression.childEntities.whereType<MapLiteralEntry>();
-            final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
-            final Set<String> fieldNames = <String>{};
-            for (final FieldDeclaration filed in fields) {
-              for (final VariableDeclaration variable in filed.fields.variables) {
-                fieldNames.add(variable.name.lexeme);
-              }
-            }
-            final Set<String> missedFields = _checkFieldsForFull(fieldNames, mapEntries);
-            if (missedFields.isNotEmpty) {
-              reporter.reportErrorForNode(
-                _generateError(
-                  _RuleConstants.notAllFieldsError,
-                ),
-                expression,
-                null,
-                null,
-                missedFields,
-              );
-            }
-            _checkKeyAndName(fieldNames, mapEntries, reporter);
-          } else {
-            reporter.reportErrorForNode(
-              _generateError(_RuleConstants.mustBeExpressionError),
-              mappedGetter.body,
+        final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
+        final Set<String> fieldNames = <String>{};
+        for (final FieldDeclaration filed in fields) {
+          for (final VariableDeclaration variable in filed.fields.variables) {
+            fieldNames.add(variable.name.lexeme);
+          }
+        }
+        if (mappedGetter == null) {
+          if (fields.isNotEmpty) {
+            reporter.reportErrorForToken(
+              _generateError(_RuleConstants.missGetterError),
+              node.name,
+              null,
+              null,
+              fieldNames,
             );
           }
+          return;
+        }
+        final FunctionBody body = mappedGetter.body;
+        if (body is ExpressionFunctionBody) {
+          if (body.expression is! SetOrMapLiteral) {
+            reporter.reportErrorForNode(
+              _generateError(_RuleConstants.missMapError),
+              mappedGetter.body,
+            );
+            return;
+          }
+          final SetOrMapLiteral expression = body.expression as SetOrMapLiteral;
+          final Iterable<MapLiteralEntry> mapEntries = expression.childEntities.whereType<MapLiteralEntry>();
+          final Set<String> missedFields = _checkFieldsForFull(fieldNames, mapEntries);
+          if (missedFields.isNotEmpty) {
+            reporter.reportErrorForNode(
+              _generateError(
+                _RuleConstants.notAllFieldsError,
+              ),
+              expression,
+              null,
+              null,
+              missedFields,
+            );
+          }
+          _checkKeyAndName(fieldNames, mapEntries, reporter);
+        } else {
+          reporter.reportErrorForNode(
+            _generateError(_RuleConstants.mustBeExpressionError),
+            mappedGetter.body,
+          );
         }
       }
     });
@@ -106,6 +119,54 @@ class FullMappedFields extends DartLintRule {
         }
       }
     }
+  }
+}
+
+class _MissGetterFix extends DartFix {
+  @override
+  Future<void> run(
+    CustomLintResolver resolver,
+    ChangeReporter reporter,
+    CustomLintContext context,
+    AnalysisError analysisError,
+    List<AnalysisError> others,
+  ) async {
+    final TypeProvider typeProvider = (await resolver.getResolvedUnitResult()).typeProvider;
+    context.registry.addClassDeclaration((ClassDeclaration node) {
+      if (!analysisError.sourceRange.intersects(node.sourceRange) ||
+          analysisError.message != _RuleConstants.missGetterError) return;
+      if (analysisError.data is! Set<String>) return;
+      final Set<String> fields = analysisError.data as Set<String>;
+      final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
+        message: 'Add mappedFields getter',
+        priority: 100,
+      );
+      changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
+        builder.addInsertion(
+          node.end - 1,
+          (DartEditBuilder editBuilder) async {
+            editBuilder.writeln('\n@override');
+            editBuilder.writeGetterDeclaration(
+              _RuleConstants.mappedMethod,
+              bodyWriter: () {
+                editBuilder.write(' => {');
+                for (final String field in fields) {
+                  editBuilder.writeln("'$field': $field,");
+                }
+                editBuilder.write('};');
+              },
+              returnType: typeProvider.mapType(typeProvider.stringType, typeProvider.dynamicType),
+            );
+          },
+        );
+        try {
+          builder.format(node.sourceRange);
+        } catch (e) {
+          // Write error in log
+          stdout.write(e);
+        }
+      });
+    });
   }
 }
 
@@ -185,6 +246,7 @@ class _RuleConstants {
   static const String mappedMethod = 'mappedFields';
 
   static const String lintName = 'full_mapped_fields';
+  static const String missGetterError = 'Not found mappedFields getter.';
   static const String notAllFieldsError = 'Not all fields added in mappedFields getter.';
   static const String missMapError = 'Not found map inside mappedFields getter.';
   static const String missNameError = 'Key and value mismatch.';
