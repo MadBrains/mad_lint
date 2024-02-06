@@ -13,18 +13,9 @@ class FullMappedFields extends DartLintRule {
   const FullMappedFields() : super(code: _code);
 
   static const LintCode _code = LintCode(
-    name: _lintName,
+    name: _RuleConstants.lintName,
     problemMessage: 'I found Stringify',
   );
-
-  static const String _stringifyName = 'Stringify';
-  static const String _mappedMethod = 'mappedFields';
-
-  static const String _lintName = 'full_mapped_fields';
-  static const String _notAllFieldsError = 'Not all fields added in mappedFields getter.';
-  static const String _missMapError = 'Not found map inside mappedFields getter.';
-  static const String _missNameError = 'Key and value mismatch.';
-  static const String _mustBeExpressionError = 'Getter body must be expression.';
 
   @override
   List<Fix> getFixes() => <Fix>[
@@ -39,16 +30,19 @@ class FullMappedFields extends DartLintRule {
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
-      if (node.withClause?.mixinTypes.any((NamedType element) => element.name2.lexeme == _stringifyName) == true) {
+      if (node.withClause?.mixinTypes
+              .any((NamedType element) => element.name2.lexeme == _RuleConstants.stringifyName) ==
+          true) {
         final Iterable<MethodDeclaration> methods = node.members.whereType<MethodDeclaration>();
-        final MethodDeclaration? mappedGetter = methods
-            .firstWhereOrNull((MethodDeclaration element) => element.isGetter && element.name.lexeme == _mappedMethod);
+        final MethodDeclaration? mappedGetter = methods.firstWhereOrNull(
+          (MethodDeclaration element) => element.isGetter && element.name.lexeme == _RuleConstants.mappedMethod,
+        );
         if (mappedGetter != null) {
           final FunctionBody body = mappedGetter.body;
           if (body is ExpressionFunctionBody) {
             if (body.expression is! SetOrMapLiteral) {
               reporter.reportErrorForNode(
-                _generateError(_missMapError),
+                _generateError(_RuleConstants.missMapError),
                 mappedGetter.body,
               );
               return;
@@ -65,7 +59,9 @@ class FullMappedFields extends DartLintRule {
             final Set<String> missedFields = _checkFieldsForFull(fieldNames, mapEntries);
             if (missedFields.isNotEmpty) {
               reporter.reportErrorForNode(
-                _generateError(_notAllFieldsError),
+                _generateError(
+                  _RuleConstants.notAllFieldsError,
+                ),
                 expression,
                 null,
                 null,
@@ -75,7 +71,7 @@ class FullMappedFields extends DartLintRule {
             _checkKeyAndName(fieldNames, mapEntries, reporter);
           } else {
             reporter.reportErrorForNode(
-              _generateError(_mustBeExpressionError),
+              _generateError(_RuleConstants.mustBeExpressionError),
               mappedGetter.body,
             );
           }
@@ -85,7 +81,7 @@ class FullMappedFields extends DartLintRule {
   }
 
   ErrorCode _generateError(String problem) => LintCode(
-        name: _lintName,
+        name: _RuleConstants.lintName,
         problemMessage: problem,
         errorSeverity: ErrorSeverity.ERROR,
       );
@@ -106,7 +102,7 @@ class FullMappedFields extends DartLintRule {
         final String key = (entry.key as SimpleStringLiteral).stringValue ?? '';
         final String value = (entry.value as SimpleIdentifier).name;
         if (key != value) {
-          reporter.reportErrorForNode(_generateError(_missNameError), entry);
+          reporter.reportErrorForNode(_generateError(_RuleConstants.missNameError), entry);
         }
       }
     }
@@ -114,8 +110,6 @@ class FullMappedFields extends DartLintRule {
 }
 
 class _MissNamingFix extends DartFix {
-  static const String _missNameError = 'Key and value mismatch.';
-
   @override
   void run(
     CustomLintResolver resolver,
@@ -125,7 +119,8 @@ class _MissNamingFix extends DartFix {
     List<AnalysisError> others,
   ) {
     context.registry.addMapLiteralEntry((MapLiteralEntry entry) {
-      if (!analysisError.sourceRange.intersects(entry.sourceRange) || analysisError.message != _missNameError) return;
+      if (!analysisError.sourceRange.intersects(entry.sourceRange) ||
+          analysisError.message != _RuleConstants.missNameError) return;
       final String fieldName = (entry.value as SimpleIdentifier).name;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: 'Change key to $fieldName',
@@ -142,8 +137,6 @@ class _MissNamingFix extends DartFix {
 }
 
 class _NotAllFieldsFix extends DartFix {
-  static const String _notAllFieldsError = 'Not all fields added in mappedFields getter.';
-
   @override
   void run(
     CustomLintResolver resolver,
@@ -153,7 +146,8 @@ class _NotAllFieldsFix extends DartFix {
     List<AnalysisError> others,
   ) {
     context.registry.addExpressionFunctionBody((ExpressionFunctionBody body) {
-      if (!analysisError.sourceRange.intersects(body.sourceRange) || analysisError.message != _notAllFieldsError) {
+      if (!analysisError.sourceRange.intersects(body.sourceRange) ||
+          analysisError.message != _RuleConstants.notAllFieldsError) {
         return;
       }
       if (body.expression is! SetOrMapLiteral) return;
@@ -177,11 +171,22 @@ class _NotAllFieldsFix extends DartFix {
         builder.addSimpleInsertion(expression.end - 1, buffer.toString());
         try {
           builder.format(body.sourceRange);
-        } catch(e){
+        } catch (e) {
           // Write error in log
           stdout.write(e);
         }
       });
     });
   }
+}
+
+class _RuleConstants {
+  static const String stringifyName = 'Stringify';
+  static const String mappedMethod = 'mappedFields';
+
+  static const String lintName = 'full_mapped_fields';
+  static const String notAllFieldsError = 'Not all fields added in mappedFields getter.';
+  static const String missMapError = 'Not found map inside mappedFields getter.';
+  static const String missNameError = 'Key and value mismatch.';
+  static const String mustBeExpressionError = 'Getter body must be expression.';
 }
