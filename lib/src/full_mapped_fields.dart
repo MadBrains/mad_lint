@@ -148,7 +148,7 @@ class _MissGetterFix extends DartFix {
             editBuilder.writeGetterDeclaration(
               _RuleConstants.mappedMethod,
               bodyWriter: () {
-                editBuilder.write(' => {');
+                editBuilder.write(' => <String, dynamic>{');
                 for (final String field in fields) {
                   editBuilder.writeln("'$field': $field,");
                 }
