@@ -138,7 +138,7 @@ class _MissGetterFix extends DartFix {
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: 'Add mappedFields getter',
-        priority: 100,
+        priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         builder.addInsertion(
@@ -184,7 +184,7 @@ class _MissNamingFix extends DartFix {
       final String fieldName = (entry.value as SimpleIdentifier).name;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: 'Change key to $fieldName',
-        priority: 100,
+        priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         builder.addSimpleReplacement(
@@ -216,7 +216,7 @@ class _NotAllFieldsFix extends DartFix {
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: 'Add missed field in mappedFields getter',
-        priority: 100,
+        priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         final StringBuffer buffer = StringBuffer(
