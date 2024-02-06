@@ -1,7 +1,7 @@
+import 'dart:io';
+
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/source_range.dart';
@@ -153,26 +153,34 @@ class _NotAllFieldsFix extends DartFix {
     List<AnalysisError> others,
   ) {
     context.registry.addExpressionFunctionBody((ExpressionFunctionBody body) {
-      if (!analysisError.sourceRange.intersects(body.sourceRange) || analysisError.message != _notAllFieldsError) return;
-      if(body.expression is !SetOrMapLiteral) return;
-      if(analysisError.data is !Set<String>) return;
+      if (!analysisError.sourceRange.intersects(body.sourceRange) || analysisError.message != _notAllFieldsError) {
+        return;
+      }
+      if (body.expression is! SetOrMapLiteral) return;
+      if (analysisError.data is! Set<String>) return;
       final SetOrMapLiteral expression = body.expression as SetOrMapLiteral;
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: 'Add missed field in mappedFields getter',
         priority: 100,
       );
-      final String existingText = expression.toSource();
-      final RegExp trailingCommaRegex = RegExp(r',\s*\}$');
-      final bool hasTrailingComma = trailingCommaRegex.hasMatch(existingText);
-      print(body);
-      // print(hasTrailingComma);
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
-        final StringBuffer buffer = StringBuffer();
-        for(final String field in fields){
+        final StringBuffer buffer = StringBuffer(
+          expression.endToken.previous?.type == TokenType.COMMA ||
+                  expression.childEntities.whereType<MapLiteralEntry>().isEmpty
+              ? ''
+              : ',',
+        );
+        for (final String field in fields) {
           buffer.writeln("'$field': $field,");
         }
         builder.addSimpleInsertion(expression.end - 1, buffer.toString());
+        try {
+          builder.format(body.sourceRange);
+        } catch(e){
+          // Write error in log
+          stdout.write(e);
+        }
       });
     });
   }
