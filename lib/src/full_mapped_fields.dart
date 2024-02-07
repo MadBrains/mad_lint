@@ -13,9 +13,13 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 class FullMappedFields extends DartLintRule {
   const FullMappedFields() : super(code: _code);
 
+
+  //This is necessary to set the base name for the rule.
+  // This rule is not typical, because there should be only one such static variable with an error,
+  // but in this case there are different options, so you have to leave the original value for the error
   static const LintCode _code = LintCode(
     name: _RuleConstants.lintName,
-    problemMessage: 'I found Stringify',
+    problemMessage: _RuleConstants.base,
   );
 
   @override
@@ -137,7 +141,7 @@ class _MissGetterFix extends DartFix {
       if (analysisError.data is! Set<String>) return;
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
-        message: 'Add mappedFields getter',
+        message: _RuleConstants.missGetterFix,
         priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
@@ -183,7 +187,7 @@ class _MissNamingFix extends DartFix {
           analysisError.message != _RuleConstants.missNameError) return;
       final String fieldName = (entry.value as SimpleIdentifier).name;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
-        message: 'Change key to $fieldName',
+        message: '${_RuleConstants.missNameFix} $fieldName',
         priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
@@ -215,7 +219,7 @@ class _NotAllFieldsFix extends DartFix {
       final SetOrMapLiteral expression = body.expression as SetOrMapLiteral;
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
-        message: 'Add missed field in mappedFields getter',
+        message: _RuleConstants.notAllFieldsFix,
         priority: 0,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
@@ -241,6 +245,9 @@ class _NotAllFieldsFix extends DartFix {
 }
 
 class _RuleConstants {
+
+  static const String base = 'I found Stringify';
+
   static const String stringifyName = 'Stringify';
   static const String mappedMethod = 'mappedFields';
 
@@ -250,4 +257,8 @@ class _RuleConstants {
   static const String missMapError = 'Not found map inside mappedFields getter.';
   static const String missNameError = 'Key and value mismatch.';
   static const String mustBeExpressionError = 'Getter body must be expression.';
+
+  static const String missGetterFix = 'Add mappedFields getter';
+  static const String notAllFieldsFix = 'Add missed field in mappedFields getter';
+  static const String missNameFix = 'Change key to';
 }
