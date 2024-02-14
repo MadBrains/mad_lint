@@ -1,1 +1,1 @@
-export 'full_mapped_fields.dart';
+export 'stringify/stringify.dart';

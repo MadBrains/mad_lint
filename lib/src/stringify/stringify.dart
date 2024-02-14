@@ -1,0 +1,104 @@
+import 'dart:io';
+
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer/error/listener.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
+import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:mad_lint/src/stringify/stringify_constants.dart';
+
+export 'full_mapped_fields.dart';
+
+class Stringify extends DartLintRule {
+  Stringify._(this._keyword, String rule)
+      : super(
+          code:
+              LintCode(name: '${StringifyConstants.rulePrefix}$rule', problemMessage: StringifyConstants.notFoundError),
+        );
+
+  factory Stringify.events() => Stringify._(
+        StringifyConstants.eventKeyword,
+        StringifyConstants.eventsRule,
+      );
+
+  factory Stringify.states() => Stringify._(
+        StringifyConstants.stateKeyword,
+        StringifyConstants.statesRule,
+      );
+
+  factory Stringify.dtos() => Stringify._(
+        StringifyConstants.dtoKeyword,
+        StringifyConstants.dtosRule,
+      );
+
+  factory Stringify.models() => Stringify._(
+        StringifyConstants.modelKeyword,
+        StringifyConstants.modelsRule,
+      );
+
+  final String _keyword;
+
+  @override
+  List<Fix> getFixes() => <Fix>[
+        _StringifyFix(),
+      ];
+
+  @override
+  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+    context.registry.addClassDeclaration((ClassDeclaration node) {
+      if (node.name.lexeme.toLowerCase().endsWith(_keyword) &&
+          node.abstractKeyword == null &&
+          node.interfaceKeyword == null &&
+          node.withClause?.mixinTypes
+                  .any((NamedType element) => element.name2.lexeme == StringifyConstants.stringifyMixinName) !=
+              true) {
+        reporter.reportErrorForToken(code, node.name);
+      }
+    });
+  }
+}
+
+class _StringifyFix extends DartFix {
+  @override
+  void run(
+    CustomLintResolver resolver,
+    ChangeReporter reporter,
+    CustomLintContext context,
+    AnalysisError analysisError,
+    List<AnalysisError> others,
+  ) {
+    const String withClauseString = 'with';
+    context.registry.addClassDeclaration((ClassDeclaration node) {
+      final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
+        message: StringifyConstants.notFoundFix,
+        priority: 0,
+      );
+      if (!analysisError.sourceRange.intersects(node.sourceRange) ||
+          analysisError.message != StringifyConstants.notFoundError) {
+        return;
+      }
+      final WithClause? clause = node.withClause;
+      if (clause == null) {
+        changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
+          builder.addSimpleInsertion(
+            node.name.offset + node.name.length,
+            ' $withClauseString ${StringifyConstants.stringifyMixinName}',
+          );
+        });
+      } else {
+        final List<String> mixins = clause.mixinTypes.map((NamedType e) => e.name2.lexeme).toList()
+          ..add(StringifyConstants.stringifyMixinName);
+        final String mixinsString = mixins.join(',');
+        changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
+          builder.addSimpleReplacement(clause.sourceRange, '$withClauseString $mixinsString');
+          try {
+            builder.format(node.sourceRange);
+          } catch (e) {
+            // Write error in log
+            stdout.write(e);
+          }
+        });
+      }
+    });
+  }
+}
