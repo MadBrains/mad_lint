@@ -46,9 +46,11 @@ class Stringify extends DartLintRule {
   @override
   void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
+      final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
       if (node.name.lexeme.toLowerCase().endsWith(_keyword) &&
           node.abstractKeyword == null &&
           node.interfaceKeyword == null &&
+          fields.isNotEmpty &&
           node.withClause?.mixinTypes
                   .any((NamedType element) => element.name2.lexeme == StringifyConstants.stringifyMixinName) !=
               true) {
