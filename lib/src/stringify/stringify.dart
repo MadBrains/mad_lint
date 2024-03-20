@@ -71,14 +71,14 @@ class _StringifyFix extends DartFix {
   ) {
     const String withClauseString = 'with';
     context.registry.addClassDeclaration((ClassDeclaration node) {
-      final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
-        message: StringifyConstants.notFoundFix,
-        priority: 0,
-      );
       if (!analysisError.sourceRange.intersects(node.sourceRange) ||
           analysisError.message != StringifyConstants.notFoundError) {
         return;
       }
+      final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
+        message: StringifyConstants.notFoundFix,
+        priority: 0,
+      );
       final WithClause? clause = node.withClause;
       if (clause == null) {
         changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
