@@ -81,9 +81,14 @@ class _StringifyFix extends DartFix {
       );
       final WithClause? clause = node.withClause;
       if (clause == null) {
+        int offset = node.name.offset + node.name.length;
+        final ExtendsClause? extendsClause = node.extendsClause;
+        if(extendsClause != null){
+          offset = extendsClause.offset + extendsClause.length;
+        }
         changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
           builder.addSimpleInsertion(
-            node.name.offset + node.name.length,
+             offset,
             ' $withClauseString ${StringifyConstants.stringifyMixinName}',
           );
         });
