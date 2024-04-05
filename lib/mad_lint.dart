@@ -8,5 +8,9 @@ class _ExampleLinter extends PluginBase {
   @override
   List<LintRule> getLintRules(CustomLintConfigs configs) => <LintRule>[
     const FullMappedFields(),
+    Stringify.events(),
+    Stringify.states(),
+    Stringify.dtos(),
+    Stringify.models(),
   ];
 }

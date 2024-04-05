@@ -44,6 +44,7 @@ class FullMappedFields extends DartLintRule {
           (MethodDeclaration element) => element.isGetter && element.name.lexeme == _RuleConstants.mappedMethod,
         );
         final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
+        if(fields.isEmpty) return;
         final Set<String> fieldNames = <String>{};
         for (final FieldDeclaration filed in fields) {
           for (final VariableDeclaration variable in filed.fields.variables) {
