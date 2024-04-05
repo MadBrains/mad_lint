@@ -45,6 +45,7 @@ class FullMappedFields extends DartLintRule {
         final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>().where(
               (FieldDeclaration field) => !field.isStatic,
             );
+        if(fields.isEmpty) return;
         final Set<String> fieldNames = <String>{};
         for (final FieldDeclaration filed in fields) {
           for (final VariableDeclaration variable in filed.fields.variables) {
