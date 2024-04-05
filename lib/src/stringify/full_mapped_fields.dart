@@ -13,7 +13,6 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 class FullMappedFields extends DartLintRule {
   const FullMappedFields() : super(code: _code);
 
-
   //This is necessary to set the base name for the rule.
   // This rule is not typical, because there should be only one such static variable with an error,
   // but in this case there are different options, so you have to leave the original value for the error
@@ -43,7 +42,9 @@ class FullMappedFields extends DartLintRule {
         final MethodDeclaration? mappedGetter = methods.firstWhereOrNull(
           (MethodDeclaration element) => element.isGetter && element.name.lexeme == _RuleConstants.mappedMethod,
         );
-        final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
+        final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>().where(
+              (FieldDeclaration field) => !field.isStatic,
+            );
         final Set<String> fieldNames = <String>{};
         for (final FieldDeclaration filed in fields) {
           for (final VariableDeclaration variable in filed.fields.variables) {
@@ -245,7 +246,6 @@ class _NotAllFieldsFix extends DartFix {
 }
 
 class _RuleConstants {
-
   static const String base = 'I found Stringify';
 
   static const String stringifyName = 'Stringify';
