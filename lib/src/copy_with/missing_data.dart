@@ -1,7 +1,7 @@
 import 'package:mad_lint/src/copy_with/copy_with_field.dart';
 
 class MissingData{
-  MissingData({required this.constructorFields, required this.paramsFields});
+  const MissingData({required this.constructorFields, required this.paramsFields});
 
   final Iterable<CopyWithField> constructorFields;
   final Iterable<CopyWithField> paramsFields;

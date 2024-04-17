@@ -57,7 +57,6 @@ class FullCopyWithForStates extends DartLintRule {
         constructorFields: _getMissingReturnedFields(copyWithMethod, fields, constructorFields),
         paramsFields: _getMissingCopyWithParameters(copyWithMethod, fields, constructorFields),
       );
-      // print(missingData);
       if (missingData.isNotEmpty) {
         reporter.reportErrorForNode(
           _generateError(_RuleConstants.notAllFieldsError),
