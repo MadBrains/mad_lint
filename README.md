@@ -8,6 +8,8 @@
 **stringify_dtos** - предупреждение об отсутствие миксина stringify у классов <name>Dto
 **stringify_models** - предупреждение об отсутствие миксина stringify у классов <name>Model
 
+**full_copy_with** - проверка наличия всех полей в методе copyWith у классов <name>State
+
 ## Настройка analysis_options.yaml
 ```
 analyzer:
@@ -21,6 +23,13 @@ custom_lint:
   enable_all_lint_rules: false
   rules:
     - lint_rule
+```
+
+Отключение конкретного правила:
+```
+custom_lint:
+  rules:
+    - lint_rule: false
 ```
 
 
