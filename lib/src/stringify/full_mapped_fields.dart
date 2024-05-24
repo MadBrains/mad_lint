@@ -34,7 +34,6 @@ class FullMappedFields extends DartLintRule {
     ErrorReporter reporter,
     CustomLintContext context,
   ) {
-    context.registry.addReturnStatement((node) { });
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (node.withClause?.mixinTypes
               .any((NamedType element) => element.name2.lexeme == _RuleConstants.stringifyName) ==
