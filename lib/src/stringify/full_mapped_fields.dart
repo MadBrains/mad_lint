@@ -34,6 +34,7 @@ class FullMappedFields extends DartLintRule {
     ErrorReporter reporter,
     CustomLintContext context,
   ) {
+    context.registry.addReturnStatement((node) { });
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (node.withClause?.mixinTypes
               .any((NamedType element) => element.name2.lexeme == _RuleConstants.stringifyName) ==
@@ -144,7 +145,7 @@ class _MissGetterFix extends DartFix {
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: _RuleConstants.missGetterFix,
-        priority: 0,
+        priority: 80,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         builder.addInsertion(
@@ -190,7 +191,7 @@ class _MissNamingFix extends DartFix {
       final String fieldName = (entry.value as SimpleIdentifier).name;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: '${_RuleConstants.missNameFix} $fieldName',
-        priority: 0,
+        priority: 80,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         builder.addSimpleReplacement(
@@ -222,7 +223,7 @@ class _NotAllFieldsFix extends DartFix {
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: _RuleConstants.notAllFieldsFix,
-        priority: 0,
+        priority: 80,
       );
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
         final StringBuffer buffer = StringBuffer(

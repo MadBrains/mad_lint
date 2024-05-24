@@ -11,7 +11,7 @@ dependencies:
   analyzer_plugin: ">=0.11.0"
   custom_lint_builder:
     git:
-      url: https://git.mb-dev.ru/madbrains/internal/dart_custom_lint
+      url: ssh://git@git.mb-dev.ru:10022/madbrains/internal/dart_custom_lint.git
       ref: 0.6.4-fix
       path: 'packages/custom_lint_builder'
   collection: ">=1.18.0"
