@@ -13,5 +13,6 @@ class _ExampleLinter extends PluginBase {
     Stringify.states(),
     Stringify.dtos(),
     Stringify.models(),
+    const NewLineBeforeReturn(),
   ];
 }
