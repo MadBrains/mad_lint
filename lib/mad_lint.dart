@@ -14,5 +14,6 @@ class _ExampleLinter extends PluginBase {
     Stringify.dtos(),
     Stringify.models(),
     const NewLineBeforeReturn(),
+    const NoMagicNumber(),
   ];
 }
