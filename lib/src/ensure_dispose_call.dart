@@ -83,10 +83,13 @@ class EnsureDisposeCalled extends DartLintRule {
       for (final VariableDeclaration variable in variablesToDispose) {
         final String variableName = variable.name.lexeme;
         final bool disposeCallFound = methodBody.block.statements.any((Statement statement) {
-          return statement is ExpressionStatement &&
-              statement.expression is MethodInvocation &&
-              (statement.expression as MethodInvocation).target is SimpleIdentifier &&
-              ((statement.expression as MethodInvocation).target as SimpleIdentifier).name == variableName;
+          if (statement is !ExpressionStatement) return false;
+          final Expression expression = statement.expression;
+          if(expression is !MethodInvocation) return false;
+          final Expression? target = expression.target;
+          if(target is !SimpleIdentifier) return false;
+
+          return target.name == variableName;
         });
 
         if (!disposeCallFound) {
@@ -110,6 +113,7 @@ class EnsureDisposeCalled extends DartLintRule {
       if (member is FieldDeclaration) {
         for (final VariableDeclaration variable in member.fields.variables) {
           if (variable.name.lexeme == variableName) {
+
             return (member.fields.type, variable);
           }
         }
@@ -123,9 +127,11 @@ class EnsureDisposeCalled extends DartLintRule {
     if (fieldType is NamedType) {
       final Element? element = fieldType.element;
       if (element is ClassElement) {
+
         return _hasDisposeMethodInHierarchy(element);
       }
     }
+
     return false;
   }
 
