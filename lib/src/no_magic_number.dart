@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 
@@ -24,7 +25,8 @@ class NoMagicNumber extends DartLintRule {
           _isNotInsideIndexExpression(node) &&
           _isNotInsideEnumConstantArguments(node) &&
           _isNotInsideGetter(node) &&
-          _isNotInsideSwitch(node)) {
+          _isNotInsideSwitch(node) &&
+          _isNotInsideConstructorDefaultParameter(node)) {
         reporter.reportErrorForNode(_code, node, <Object>[_RuleConstants.problem]);
       }
     });
@@ -68,6 +70,11 @@ class NoMagicNumber extends DartLintRule {
 
   bool _isNotInsideSwitch(Literal l) =>
       l.thisOrAncestorMatching((AstNode ancestor) => ancestor is SwitchExpressionCase) == null;
+
+  bool _isNotInsideConstructorDefaultParameter(Literal l) =>
+      l.thisOrAncestorMatching(
+        (AstNode ancestor) => ancestor is DefaultFormalParameter,
+      ) == null;
 }
 
 class _RuleConstants {
