@@ -12,6 +12,6 @@ dependencies:
   custom_lint_builder:
     git:
       url: ssh://git@git.mb-dev.ru:10022/madbrains/internal/dart_custom_lint.git
-      ref: 0.6.4-fix
+      ref: 0.6.4_workspace
       path: 'packages/custom_lint_builder'
   collection: ">=1.18.0"
