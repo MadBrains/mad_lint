@@ -116,7 +116,10 @@ class FullMappedFields extends DartLintRule {
         final String key = (entry.key as SimpleStringLiteral).stringValue ?? '';
         final String value = (entry.value as SimpleIdentifier).name;
         if (key != value) {
-          reporter.atNode(entry, _generateError(_RuleConstants.missNameError), );
+          reporter.atNode(
+            entry,
+            _generateError(_RuleConstants.missNameError),
+          );
         }
       }
     }

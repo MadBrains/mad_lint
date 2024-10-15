@@ -91,8 +91,7 @@ class FullCopyWithForStates extends DartLintRule {
   List<CopyWithField> _getCopyWithFields(Iterable<FieldDeclaration> astFields) {
     final List<CopyWithField> fields = <CopyWithField>[];
     for (final FieldDeclaration filed in astFields) {
-      final String type =
-          filed.fields.type?.type?.getDisplayString() ?? _RuleConstants.defaultType;
+      final String type = filed.fields.type?.type?.getDisplayString() ?? _RuleConstants.defaultType;
       for (final VariableDeclaration variable in filed.fields.variables) {
         fields.add(CopyWithField(name: variable.name.lexeme, type: type));
       }

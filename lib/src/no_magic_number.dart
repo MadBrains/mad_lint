@@ -52,8 +52,7 @@ class NoMagicNumber extends DartLintRule {
 
   bool _isNotInDateTime(Literal l) =>
       l.thisOrAncestorMatching(
-        (AstNode a) =>
-            a is InstanceCreationExpression && a.staticType?.getDisplayString() == 'DateTime',
+        (AstNode a) => a is InstanceCreationExpression && a.staticType?.getDisplayString() == 'DateTime',
       ) ==
       null;
 
