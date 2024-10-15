@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
@@ -54,7 +54,7 @@ class Stringify extends DartLintRule {
           node.withClause?.mixinTypes
                   .any((NamedType element) => element.name2.lexeme == StringifyConstants.stringifyMixinName) !=
               true) {
-        reporter.reportErrorForToken(code, node.name);
+        reporter.atToken(node.name, code);
       }
     });
   }
@@ -83,12 +83,12 @@ class _StringifyFix extends DartFix {
       if (clause == null) {
         int offset = node.name.offset + node.name.length;
         final ExtendsClause? extendsClause = node.extendsClause;
-        if(extendsClause != null){
+        if (extendsClause != null) {
           offset = extendsClause.offset + extendsClause.length;
         }
         changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
           builder.addSimpleInsertion(
-             offset,
+            offset,
             ' $withClauseString ${StringifyConstants.stringifyMixinName}',
           );
         });

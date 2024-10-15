@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:collection/collection.dart';
@@ -43,12 +43,10 @@ class FullCopyWithForStates extends DartLintRule {
       );
       final List<CopyWithField> fields = _getCopyWithFields(astFields);
       if (copyWithMethod == null) {
-        reporter.reportErrorForToken(
-          _generateError(_RuleConstants.missCopyWithError),
+        reporter.atToken(
           node.name,
-          null,
-          null,
-          fields,
+          _generateError(_RuleConstants.missCopyWithError),
+          data: fields,
         );
         return;
       }
@@ -58,12 +56,10 @@ class FullCopyWithForStates extends DartLintRule {
         paramsFields: _getMissingCopyWithParameters(copyWithMethod, fields, constructorFields),
       );
       if (missingData.isNotEmpty) {
-        reporter.reportErrorForNode(
-          _generateError(_RuleConstants.notAllFieldsError),
+        reporter.atNode(
           copyWithMethod,
-          null,
-          null,
-          missingData,
+          _generateError(_RuleConstants.notAllFieldsError),
+          data: missingData,
         );
       }
     });
@@ -96,7 +92,7 @@ class FullCopyWithForStates extends DartLintRule {
     final List<CopyWithField> fields = <CopyWithField>[];
     for (final FieldDeclaration filed in astFields) {
       final String type =
-          filed.fields.type?.type?.getDisplayString(withNullability: false) ?? _RuleConstants.defaultType;
+          filed.fields.type?.type?.getDisplayString() ?? _RuleConstants.defaultType;
       for (final VariableDeclaration variable in filed.fields.variables) {
         fields.add(CopyWithField(name: variable.name.lexeme, type: type));
       }

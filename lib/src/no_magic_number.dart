@@ -1,5 +1,4 @@
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 
@@ -14,7 +13,11 @@ class NoMagicNumber extends DartLintRule {
   static const Iterable<num> _allowedMagicNumbers = <num>[-1, 0, 1];
 
   @override
-  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+  void run(
+    CustomLintResolver resolver,
+    ErrorReporter reporter,
+    CustomLintContext context,
+  ) {
     context.registry.addLiteral((Literal node) {
       if (_isMagicNumber(node) &&
           _isNotInsideVariable(node) &&
@@ -27,7 +30,11 @@ class NoMagicNumber extends DartLintRule {
           _isNotInsideGetter(node) &&
           _isNotInsideSwitch(node) &&
           _isNotInsideConstructorDefaultParameter(node)) {
-        reporter.reportErrorForNode(_code, node, <Object>[_RuleConstants.problem]);
+        reporter.atNode(
+          node,
+          _code,
+          arguments: <Object>[_RuleConstants.problem],
+        );
       }
     });
   }
@@ -38,17 +45,23 @@ class NoMagicNumber extends DartLintRule {
   }
 
   bool _isNotInsideVariable(Literal l) =>
-      l.thisOrAncestorMatching((AstNode ancestor) => ancestor is VariableDeclaration) == null;
+      l.thisOrAncestorMatching(
+        (AstNode ancestor) => ancestor is VariableDeclaration,
+      ) ==
+      null;
 
   bool _isNotInDateTime(Literal l) =>
       l.thisOrAncestorMatching(
         (AstNode a) =>
-            a is InstanceCreationExpression && a.staticType?.getDisplayString(withNullability: false) == 'DateTime',
+            a is InstanceCreationExpression && a.staticType?.getDisplayString() == 'DateTime',
       ) ==
       null;
 
   bool _isNotInsideEnumConstantArguments(Literal l) =>
-      l.thisOrAncestorMatching((AstNode ancestor) => ancestor is EnumConstantArguments) == null;
+      l.thisOrAncestorMatching(
+        (AstNode ancestor) => ancestor is EnumConstantArguments,
+      ) ==
+      null;
 
   bool _isNotInsideCollectionLiteral(Literal l) => l.parent is! TypedLiteral;
 
@@ -66,15 +79,22 @@ class NoMagicNumber extends DartLintRule {
   bool _isNotInsideIndexExpression(Literal l) => l.parent is! IndexExpression;
 
   bool _isNotInsideGetter(Literal l) =>
-      l.thisOrAncestorMatching((AstNode ancestor) => ancestor is MethodDeclaration && ancestor.isGetter) == null;
+      l.thisOrAncestorMatching(
+        (AstNode ancestor) => ancestor is MethodDeclaration && ancestor.isGetter,
+      ) ==
+      null;
 
   bool _isNotInsideSwitch(Literal l) =>
-      l.thisOrAncestorMatching((AstNode ancestor) => ancestor is SwitchExpressionCase) == null;
+      l.thisOrAncestorMatching(
+        (AstNode ancestor) => ancestor is SwitchExpressionCase,
+      ) ==
+      null;
 
   bool _isNotInsideConstructorDefaultParameter(Literal l) =>
       l.thisOrAncestorMatching(
         (AstNode ancestor) => ancestor is DefaultFormalParameter,
-      ) == null;
+      ) ==
+      null;
 }
 
 class _RuleConstants {
