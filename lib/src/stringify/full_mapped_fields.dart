@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
@@ -45,7 +45,7 @@ class FullMappedFields extends DartLintRule {
         final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>().where(
               (FieldDeclaration field) => !field.isStatic,
             );
-        if(fields.isEmpty) return;
+        if (fields.isEmpty) return;
         final Set<String> fieldNames = <String>{};
         for (final FieldDeclaration filed in fields) {
           for (final VariableDeclaration variable in filed.fields.variables) {
@@ -54,12 +54,10 @@ class FullMappedFields extends DartLintRule {
         }
         if (mappedGetter == null) {
           if (fields.isNotEmpty) {
-            reporter.reportErrorForToken(
-              _generateError(_RuleConstants.missGetterError),
+            reporter.atToken(
               node.name,
-              null,
-              null,
-              fieldNames,
+              _generateError(_RuleConstants.missGetterError),
+              data: fieldNames,
             );
           }
           return;
@@ -67,9 +65,9 @@ class FullMappedFields extends DartLintRule {
         final FunctionBody body = mappedGetter.body;
         if (body is ExpressionFunctionBody) {
           if (body.expression is! SetOrMapLiteral) {
-            reporter.reportErrorForNode(
-              _generateError(_RuleConstants.missMapError),
+            reporter.atNode(
               mappedGetter.body,
+              _generateError(_RuleConstants.missMapError),
             );
             return;
           }
@@ -77,21 +75,19 @@ class FullMappedFields extends DartLintRule {
           final Iterable<MapLiteralEntry> mapEntries = expression.childEntities.whereType<MapLiteralEntry>();
           final Set<String> missedFields = _checkFieldsForFull(fieldNames, mapEntries);
           if (missedFields.isNotEmpty) {
-            reporter.reportErrorForNode(
+            reporter.atNode(
+              expression,
               _generateError(
                 _RuleConstants.notAllFieldsError,
               ),
-              expression,
-              null,
-              null,
-              missedFields,
+              data: missedFields,
             );
           }
           _checkKeyAndName(fieldNames, mapEntries, reporter);
         } else {
-          reporter.reportErrorForNode(
-            _generateError(_RuleConstants.mustBeExpressionError),
+          reporter.atNode(
             mappedGetter.body,
+            _generateError(_RuleConstants.mustBeExpressionError),
           );
         }
       }
@@ -120,7 +116,10 @@ class FullMappedFields extends DartLintRule {
         final String key = (entry.key as SimpleStringLiteral).stringValue ?? '';
         final String value = (entry.value as SimpleIdentifier).name;
         if (key != value) {
-          reporter.reportErrorForNode(_generateError(_RuleConstants.missNameError), entry);
+          reporter.atNode(
+            entry,
+            _generateError(_RuleConstants.missNameError),
+          );
         }
       }
     }

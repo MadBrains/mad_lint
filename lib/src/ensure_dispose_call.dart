@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:collection/collection.dart';
@@ -30,14 +30,14 @@ class EnsureDisposeCalled extends DartLintRule {
       for (final ClassMember member in node.members) {
         if (member is FieldDeclaration) {
           final TypeAnnotation? type = member.fields.type;
-          if(type != null && _hasDisposeMethod(type)){
+          if (type != null && _hasDisposeMethod(type)) {
             for (final VariableDeclaration variable in member.fields.variables) {
-              if(variable.initializer != null) {
+              if (variable.initializer != null) {
                 variablesToDispose.add(variable);
               }
-
             }
           }
+
           /// Check for init in Methods
         } else if (member is MethodDeclaration) {
           if (member.body is BlockFunctionBody) {
@@ -49,7 +49,8 @@ class EnsureDisposeCalled extends DartLintRule {
                   final Expression leftHandSide = expression.leftHandSide;
                   if (leftHandSide is SimpleIdentifier) {
                     final String variableName = leftHandSide.name;
-                    final (TypeAnnotation? type, VariableDeclaration? variableDeclaration) = _findVariableDeclarationType(node, variableName);
+                    final (TypeAnnotation? type, VariableDeclaration? variableDeclaration) =
+                        _findVariableDeclarationType(node, variableName);
                     if (variableDeclaration != null && type != null && _hasDisposeMethod(type)) {
                       variablesToDispose.add(variableDeclaration);
                     }
@@ -67,12 +68,10 @@ class EnsureDisposeCalled extends DartLintRule {
         (ClassMember? member) => member is MethodDeclaration && member.isDispose && member.body is BlockFunctionBody,
       ) as MethodDeclaration?;
       if (dispose == null) {
-        reporter.reportErrorForNode(
-          _generateError(_RuleConstants.notFoundDispose(node.name.lexeme)),
+        reporter.atNode(
           node,
-          null,
-          null,
-          _NoDisposeData(variables: variablesToDispose),
+          _generateError(_RuleConstants.notFoundDispose(node.name.lexeme)),
+          data: _NoDisposeData(variables: variablesToDispose),
         );
 
         return;
@@ -83,22 +82,20 @@ class EnsureDisposeCalled extends DartLintRule {
       for (final VariableDeclaration variable in variablesToDispose) {
         final String variableName = variable.name.lexeme;
         final bool disposeCallFound = methodBody.block.statements.any((Statement statement) {
-          if (statement is !ExpressionStatement) return false;
+          if (statement is! ExpressionStatement) return false;
           final Expression expression = statement.expression;
-          if(expression is !MethodInvocation) return false;
+          if (expression is! MethodInvocation) return false;
           final Expression? target = expression.target;
-          if(target is !SimpleIdentifier) return false;
+          if (target is! SimpleIdentifier) return false;
 
           return target.name == variableName;
         });
 
         if (!disposeCallFound) {
-          reporter.reportErrorForNode(
-            _generateError(_RuleConstants.variableNotDisposed(variableName)),
+          reporter.atNode(
             variable,
-            null,
-            null,
-            _NoVariableData(
+            _generateError(_RuleConstants.variableNotDisposed(variableName)),
+            data: _NoVariableData(
               variable: variable,
               dispose: dispose,
             ),
@@ -113,7 +110,6 @@ class EnsureDisposeCalled extends DartLintRule {
       if (member is FieldDeclaration) {
         for (final VariableDeclaration variable in member.fields.variables) {
           if (variable.name.lexeme == variableName) {
-
             return (member.fields.type, variable);
           }
         }
@@ -127,7 +123,6 @@ class EnsureDisposeCalled extends DartLintRule {
     if (fieldType is NamedType) {
       final Element? element = fieldType.element;
       if (element is ClassElement) {
-
         return _hasDisposeMethodInHierarchy(element);
       }
     }
@@ -140,7 +135,6 @@ class EnsureDisposeCalled extends DartLintRule {
     while (classElement != null) {
       for (final MethodElement method in classElement.methods) {
         if (method.isDispose && method.parameters.isEmpty) {
-
           return true;
         }
       }

@@ -23,7 +23,7 @@ class NewLineBeforeReturn extends DartLintRule {
         final int tokenLine = lineInfo.getLocation(_optimalToken(node.returnKeyword, lineInfo).offset).lineNumber;
 
         if (!(tokenLine > previousTokenLine + 1)) {
-          reporter.reportErrorForNode(_code, node, <Object>[_RuleConstants.problem]);
+          reporter.atNode(node, _code, arguments: <Object>[_RuleConstants.problem]);
         }
       }
     });
