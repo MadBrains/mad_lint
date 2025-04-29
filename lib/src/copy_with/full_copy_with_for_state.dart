@@ -162,7 +162,9 @@ class _MissCopyWithFix extends DartFix {
   ) async {
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (!analysisError.sourceRange.intersects(node.sourceRange) ||
-          analysisError.message != _RuleConstants.missCopyWithError) return;
+          analysisError.message != _RuleConstants.missCopyWithError) {
+        return;
+      }
       if (analysisError.data is! Iterable<CopyWithField>) return;
       final Iterable<CopyWithField> fields = analysisError.data as Iterable<CopyWithField>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(

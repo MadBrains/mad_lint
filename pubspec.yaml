@@ -1,17 +1,17 @@
 name: mad_lint
 description: A starting point for Dart libraries or applications.
-version: 1.1.0
+version: 1.2.0
 publish_to: none
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
-  analyzer: ">=6.6.0 <7.0.0"
+  analyzer: ">=7.0.0 <8.0.0"
   analyzer_plugin: ">=0.11.0"
   custom_lint_builder:
     git:
       url: ssh://git@git.mb-dev.ru:10022/madbrains/internal/dart_custom_lint.git
-      ref: 0.6.7-stable
+      ref: 0.7.5-test
       path: 'packages/custom_lint_builder'
   collection: ">=1.18.0"

@@ -186,7 +186,6 @@ class _AddVariableToDisposeFix extends DartFix {
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: _RuleConstants.addVariableToDispose(variableName),
         priority: 100,
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
       );
 
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
@@ -225,7 +224,6 @@ class _AddDisposeFix extends DartFix {
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: _RuleConstants.addDisposeMethod,
         priority: 100,
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
       );
 
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {

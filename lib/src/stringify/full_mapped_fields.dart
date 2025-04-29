@@ -138,7 +138,9 @@ class _MissGetterFix extends DartFix {
     final TypeProvider typeProvider = (await resolver.getResolvedUnitResult()).typeProvider;
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (!analysisError.sourceRange.intersects(node.sourceRange) ||
-          analysisError.message != _RuleConstants.missGetterError) return;
+          analysisError.message != _RuleConstants.missGetterError) {
+        return;
+      }
       if (analysisError.data is! Set<String>) return;
       final Set<String> fields = analysisError.data as Set<String>;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
@@ -185,7 +187,9 @@ class _MissNamingFix extends DartFix {
   ) {
     context.registry.addMapLiteralEntry((MapLiteralEntry entry) {
       if (!analysisError.sourceRange.intersects(entry.sourceRange) ||
-          analysisError.message != _RuleConstants.missNameError) return;
+          analysisError.message != _RuleConstants.missNameError) {
+        return;
+      }
       final String fieldName = (entry.value as SimpleIdentifier).name;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
         message: '${_RuleConstants.missNameFix} $fieldName',
