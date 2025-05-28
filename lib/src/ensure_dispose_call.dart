@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
@@ -81,15 +82,7 @@ class EnsureDisposeCalled extends DartLintRule {
 
       for (final VariableDeclaration variable in variablesToDispose) {
         final String variableName = variable.name.lexeme;
-        final bool disposeCallFound = methodBody.block.statements.any((Statement statement) {
-          if (statement is! ExpressionStatement) return false;
-          final Expression expression = statement.expression;
-          if (expression is! MethodInvocation) return false;
-          final Expression? target = expression.target;
-          if (target is! SimpleIdentifier) return false;
-
-          return target.name == variableName;
-        });
+        final bool disposeCallFound = _hasDisposeCallInBody(methodBody.block, variableName);
 
         if (!disposeCallFound) {
           reporter.atNode(
@@ -103,6 +96,12 @@ class EnsureDisposeCalled extends DartLintRule {
         }
       }
     });
+  }
+
+  bool _hasDisposeCallInBody(AstNode node, String variableName) {
+    final _DisposeCallVisitor visitor = _DisposeCallVisitor(variableName);
+    node.visitChildren(visitor);
+    return visitor.found;
   }
 
   (TypeAnnotation?, VariableDeclaration?) _findVariableDeclarationType(ClassDeclaration node, String variableName) {
@@ -245,6 +244,23 @@ class _AddDisposeFix extends DartFix {
         }
       });
     });
+  }
+}
+
+class _DisposeCallVisitor extends RecursiveAstVisitor<void> {
+  _DisposeCallVisitor(this.variableName);
+
+  final String variableName;
+  bool found = false;
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    if (node.target is SimpleIdentifier &&
+        (node.target as SimpleIdentifier).name == variableName &&
+        node.methodName.name == 'dispose') {
+      found = true;
+    }
+    super.visitMethodInvocation(node);
   }
 }
 
