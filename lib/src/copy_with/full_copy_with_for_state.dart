@@ -227,7 +227,7 @@ class _NotAllFieldsCopyWithFix extends DartFix {
           commaToken?.type == TokenType.COMMA ? '' : ',',
         );
         for (final CopyWithField field in missedFields.paramsFields) {
-          buffer.writeln(' ${field.type}? ${field.name},');
+          buffer.writeln(' ${field.type}${field.type.endsWith('?') ? '' : '?'} ${field.name},');
         }
 
         builder.addSimpleInsertion(endToken.end - 1, buffer.toString());

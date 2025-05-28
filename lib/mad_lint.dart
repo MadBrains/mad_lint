@@ -15,5 +15,6 @@ class _ExampleLinter extends PluginBase {
         const NewLineBeforeReturn(),
         const NoMagicNumber(),
         const EnsureDisposeCalled(),
+        const StreamSubscriptionMustBeDisposed(),
       ];
 }
