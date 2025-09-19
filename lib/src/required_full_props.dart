@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
@@ -13,7 +14,7 @@ class RequiredFullProps extends DartLintRule {
   static const LintCode _code = LintCode(
     name: 'required_full_props',
     problemMessage: _notAllFieldsError,
-    errorSeverity: ErrorSeverity.ERROR,
+    errorSeverity: DiagnosticSeverity.ERROR,
   );
 
   static const String _notAllFieldsError =
@@ -26,11 +27,11 @@ class RequiredFullProps extends DartLintRule {
   @override
   void run(
     CustomLintResolver resolver,
-    ErrorReporter reporter,
+    DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
-      final ClassElement? classElement = node.declaredElement;
+      final ClassElement? classElement = node.declaredFragment?.element;
       if (classElement == null) return;
 
       final bool isEquatable = classElement.allSupertypes.any(
@@ -40,7 +41,7 @@ class RequiredFullProps extends DartLintRule {
 
       final Set<String> finalFields = <String>{
         for (final FieldElement field in classElement.fields)
-          if (!field.isStatic && field.isFinal) field.name,
+          if (!field.isStatic && field.isFinal) field.name ?? '',
       };
 
       final MethodDeclaration? propsGetter =
@@ -95,25 +96,25 @@ class _NotAllFieldsFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration classDecl) {
       final bool isFirst = others
-          .where((AnalysisError e) => e.errorCode == analysisError.errorCode)
-          .every((AnalysisError e) => analysisError.offset <= e.offset);
+          .where((Diagnostic e) => e.diagnosticCode == analysisError.diagnosticCode)
+          .every((Diagnostic e) => analysisError.offset <= e.offset);
 
       if (!isFirst) return;
       // Пропускаем, если это не тот класс, где ошибка
       if (!analysisError.sourceRange.intersects(classDecl.sourceRange)) return;
 
-      final ClassElement? classElement = classDecl.declaredElement;
+      final ClassElement? classElement = classDecl.declaredFragment?.element;
       if (classElement == null) return;
 
       // Ищем все final-поля, кроме static
       final Set<String> allFields = <String>{
         for (final FieldElement f in classElement.fields)
-          if (!f.isStatic && f.isFinal) f.name,
+          if (!f.isStatic && f.isFinal) f.name ?? '',
       };
 
       // Ищем геттер props

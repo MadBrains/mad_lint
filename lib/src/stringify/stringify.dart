@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
@@ -44,7 +44,7 @@ class Stringify extends DartLintRule {
       ];
 
   @override
-  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+  void run(CustomLintResolver resolver, DiagnosticReporter reporter, CustomLintContext context) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
       final Iterable<FieldDeclaration> fields = node.members.whereType<FieldDeclaration>();
       if (node.name.lexeme.toLowerCase().endsWith(_keyword) &&
@@ -52,7 +52,7 @@ class Stringify extends DartLintRule {
           node.interfaceKeyword == null &&
           fields.isNotEmpty &&
           node.withClause?.mixinTypes
-                  .any((NamedType element) => element.name2.lexeme == StringifyConstants.stringifyMixinName) !=
+                  .any((NamedType element) => element.name.lexeme == StringifyConstants.stringifyMixinName) !=
               true) {
         reporter.atToken(node.name, code);
       }
@@ -66,8 +66,8 @@ class _StringifyFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     const String withClauseString = 'with';
     context.registry.addClassDeclaration((ClassDeclaration node) {
@@ -93,7 +93,7 @@ class _StringifyFix extends DartFix {
           );
         });
       } else {
-        final List<String> mixins = clause.mixinTypes.map((NamedType e) => e.name2.lexeme).toList()
+        final List<String> mixins = clause.mixinTypes.map((NamedType e) => e.name.lexeme).toList()
           ..add(StringifyConstants.stringifyMixinName);
         final String mixinsString = mixins.join(',');
         changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {

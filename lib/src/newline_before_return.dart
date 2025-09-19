@@ -13,7 +13,7 @@ class NewLineBeforeReturn extends DartLintRule {
   );
 
   @override
-  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+  void run(CustomLintResolver resolver, DiagnosticReporter reporter, CustomLintContext context) {
     context.registry.addReturnStatement((ReturnStatement node) {
       final AstNode? parent = node.parent;
 

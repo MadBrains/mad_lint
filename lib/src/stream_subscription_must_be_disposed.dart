@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart' show ErrorReporter;
+import 'package:analyzer/error/listener.dart' show DiagnosticReporter;
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 
@@ -10,14 +11,14 @@ class StreamSubscriptionMustBeDisposed extends DartLintRule {
   static const LintCode _code = LintCode(
     name: 'stream_subscription_must_be_disposed',
     problemMessage: 'StreamSubscription should be added to addDisposableTo(this).',
-   errorSeverity: ErrorSeverity.ERROR,
+   errorSeverity: DiagnosticSeverity.ERROR,
   );
 
   @override
   List<Fix> getFixes() => <Fix>[_AddDisposableToFix()];
 
   @override
-  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+  void run(CustomLintResolver resolver, DiagnosticReporter reporter, CustomLintContext context) {
     context.registry.addMethodInvocation((MethodInvocation node) {
       if (node.methodName.name != 'listen') return;
 
@@ -39,8 +40,8 @@ class _AddDisposableToFix extends DartFix {
       CustomLintResolver resolver,
       ChangeReporter reporter,
       CustomLintContext context,
-      AnalysisError analysisError,
-      List<AnalysisError> others,
+      Diagnostic analysisError,
+      List<Diagnostic> others,
       ) async {
     context.registry.addMethodInvocation((MethodInvocation node) {
       if (!analysisError.sourceRange.intersects(node.sourceRange)) {

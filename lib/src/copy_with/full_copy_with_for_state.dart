@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
@@ -27,7 +28,7 @@ class FullCopyWithForStates extends DartLintRule {
   @override
   void run(
     CustomLintResolver resolver,
-    ErrorReporter reporter,
+    DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
@@ -65,10 +66,10 @@ class FullCopyWithForStates extends DartLintRule {
     });
   }
 
-  ErrorCode _generateError(String problem) => LintCode(
+  DiagnosticCode _generateError(String problem) => LintCode(
         name: _RuleConstants.lintName,
         problemMessage: problem,
-        errorSeverity: ErrorSeverity.ERROR,
+        errorSeverity: DiagnosticSeverity.ERROR,
       );
 
   Set<String> _getConstructorFields(ClassDeclaration node) {
@@ -157,8 +158,8 @@ class _MissCopyWithFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) async {
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (!analysisError.sourceRange.intersects(node.sourceRange) ||
@@ -205,8 +206,8 @@ class _NotAllFieldsCopyWithFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addMethodDeclaration((MethodDeclaration method) {
       if (analysisError.message != _RuleConstants.notAllFieldsError ||

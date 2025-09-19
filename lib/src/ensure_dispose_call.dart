@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
@@ -24,15 +25,21 @@ class EnsureDisposeCalled extends DartLintRule {
       ];
 
   @override
-  void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
+  void run(
+    CustomLintResolver resolver,
+    DiagnosticReporter reporter,
+    CustomLintContext context,
+  ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
-      final Set<VariableDeclaration> variablesToDispose = <VariableDeclaration>{};
+      final Set<VariableDeclaration> variablesToDispose =
+          <VariableDeclaration>{};
 
       for (final ClassMember member in node.members) {
         if (member is FieldDeclaration) {
           final TypeAnnotation? type = member.fields.type;
           if (type != null && _hasDisposeMethod(type)) {
-            for (final VariableDeclaration variable in member.fields.variables) {
+            for (final VariableDeclaration variable
+                in member.fields.variables) {
               if (variable.initializer != null) {
                 variablesToDispose.add(variable);
               }
@@ -42,7 +49,8 @@ class EnsureDisposeCalled extends DartLintRule {
           /// Check for init in Methods
         } else if (member is MethodDeclaration) {
           if (member.body is BlockFunctionBody) {
-            final BlockFunctionBody methodBody = member.body as BlockFunctionBody;
+            final BlockFunctionBody methodBody =
+                member.body as BlockFunctionBody;
             for (final Statement statement in methodBody.block.statements) {
               if (statement is ExpressionStatement) {
                 final Expression expression = statement.expression;
@@ -50,9 +58,13 @@ class EnsureDisposeCalled extends DartLintRule {
                   final Expression leftHandSide = expression.leftHandSide;
                   if (leftHandSide is SimpleIdentifier) {
                     final String variableName = leftHandSide.name;
-                    final (TypeAnnotation? type, VariableDeclaration? variableDeclaration) =
-                        _findVariableDeclarationType(node, variableName);
-                    if (variableDeclaration != null && type != null && _hasDisposeMethod(type)) {
+                    final (
+                      TypeAnnotation? type,
+                      VariableDeclaration? variableDeclaration
+                    ) = _findVariableDeclarationType(node, variableName);
+                    if (variableDeclaration != null &&
+                        type != null &&
+                        _hasDisposeMethod(type)) {
                       variablesToDispose.add(variableDeclaration);
                     }
                   }
@@ -66,7 +78,10 @@ class EnsureDisposeCalled extends DartLintRule {
       if (variablesToDispose.isEmpty) return;
 
       final MethodDeclaration? dispose = node.members.firstWhereOrNull(
-        (ClassMember? member) => member is MethodDeclaration && member.isDispose && member.body is BlockFunctionBody,
+        (ClassMember? member) =>
+            member is MethodDeclaration &&
+            member.isDispose &&
+            member.body is BlockFunctionBody,
       ) as MethodDeclaration?;
       if (dispose == null) {
         reporter.atNode(
@@ -82,7 +97,8 @@ class EnsureDisposeCalled extends DartLintRule {
 
       for (final VariableDeclaration variable in variablesToDispose) {
         final String variableName = variable.name.lexeme;
-        final bool disposeCallFound = _hasDisposeCallInBody(methodBody.block, variableName);
+        final bool disposeCallFound =
+            _hasDisposeCallInBody(methodBody.block, variableName);
 
         if (!disposeCallFound) {
           reporter.atNode(
@@ -104,7 +120,10 @@ class EnsureDisposeCalled extends DartLintRule {
     return visitor.found;
   }
 
-  (TypeAnnotation?, VariableDeclaration?) _findVariableDeclarationType(ClassDeclaration node, String variableName) {
+  (TypeAnnotation?, VariableDeclaration?) _findVariableDeclarationType(
+    ClassDeclaration node,
+    String variableName,
+  ) {
     for (final ClassMember member in node.members) {
       if (member is FieldDeclaration) {
         for (final VariableDeclaration variable in member.fields.variables) {
@@ -133,7 +152,7 @@ class EnsureDisposeCalled extends DartLintRule {
     ClassElement? classElement = initClassElement;
     while (classElement != null) {
       for (final MethodElement method in classElement.methods) {
-        if (method.isDispose && method.parameters.isEmpty) {
+        if (method.isDispose && method.formalParameters.isEmpty) {
           return true;
         }
       }
@@ -143,10 +162,10 @@ class EnsureDisposeCalled extends DartLintRule {
     return false;
   }
 
-  ErrorCode _generateError(String problem) => LintCode(
+  DiagnosticCode _generateError(String problem) => LintCode(
         name: _RuleConstants.lintName,
         problemMessage: problem,
-        errorSeverity: ErrorSeverity.ERROR,
+        errorSeverity: DiagnosticSeverity.ERROR,
       );
 }
 
@@ -169,17 +188,19 @@ class _AddVariableToDisposeFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addVariableDeclaration((VariableDeclaration variable) {
-      if (!analysisError.sourceRange.intersects(variable.sourceRange) || analysisError.data is! _NoVariableData) {
+      if (!analysisError.sourceRange.intersects(variable.sourceRange) ||
+          analysisError.data is! _NoVariableData) {
         return;
       }
 
       final _NoVariableData data = analysisError.data as _NoVariableData;
 
-      final BlockFunctionBody methodBody = data.dispose.body as BlockFunctionBody;
+      final BlockFunctionBody methodBody =
+          data.dispose.body as BlockFunctionBody;
       final String variableName = data.variable.name.lexeme;
       final int insertOffset = methodBody.block.leftBracket.offset + 1;
       final ChangeBuilder changeBuilder = reporter.createChangeBuilder(
@@ -203,19 +224,21 @@ class _AddDisposeFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
-      if (!analysisError.sourceRange.intersects(node.sourceRange) || analysisError.data is! _NoDisposeData) {
+      if (!analysisError.sourceRange.intersects(node.sourceRange) ||
+          analysisError.data is! _NoDisposeData) {
         return;
       }
 
       final _NoDisposeData data = analysisError.data as _NoDisposeData;
 
-      final MethodDeclaration? build = node.members
-              .firstWhereOrNull((ClassMember element) => element is MethodDeclaration && element.name.lexeme == 'build')
-          as MethodDeclaration?;
+      final MethodDeclaration? build = node.members.firstWhereOrNull(
+        (ClassMember element) =>
+            element is MethodDeclaration && element.name.lexeme == 'build',
+      ) as MethodDeclaration?;
 
       if (build == null) return;
 
@@ -226,7 +249,8 @@ class _AddDisposeFix extends DartFix {
       );
 
       changeBuilder.addDartFileEdit((DartFileEditBuilder builder) {
-        final StringBuffer buffer = StringBuffer('@override\n\tvoid dispose(){\n');
+        final StringBuffer buffer =
+            StringBuffer('@override\n\tvoid dispose(){\n');
         for (final VariableDeclaration variable in data.variables) {
           final String variableName = variable.name.lexeme;
           final String disposeInvocation = '$variableName.dispose();';
@@ -272,10 +296,12 @@ class _RuleConstants {
   static String notFoundDispose(String className) =>
       'Class "$className" does not implement dispose method to dispose instances.';
 
-  static String variableNotDisposed(String variable) => 'Instance "$variable" is not disposed. '
+  static String variableNotDisposed(String variable) =>
+      'Instance "$variable" is not disposed. '
       'Make sure to call "$variable.dispose()" in the dispose method.';
 
-  static String addVariableToDispose(String variable) => 'Add $variable to dispose()';
+  static String addVariableToDispose(String variable) =>
+      'Add $variable to dispose()';
 
   static String addDisposeMethod = 'Add dispose method';
 }

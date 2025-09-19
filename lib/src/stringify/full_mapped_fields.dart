@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/source_range.dart';
@@ -31,12 +32,12 @@ class FullMappedFields extends DartLintRule {
   @override
   void run(
     CustomLintResolver resolver,
-    ErrorReporter reporter,
+    DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((ClassDeclaration node) {
       if (node.withClause?.mixinTypes
-              .any((NamedType element) => element.name2.lexeme == _RuleConstants.stringifyName) ==
+              .any((NamedType element) => element.name.lexeme == _RuleConstants.stringifyName) ==
           true) {
         final Iterable<MethodDeclaration> methods = node.members.whereType<MethodDeclaration>();
         final MethodDeclaration? mappedGetter = methods.firstWhereOrNull(
@@ -94,10 +95,10 @@ class FullMappedFields extends DartLintRule {
     });
   }
 
-  ErrorCode _generateError(String problem) => LintCode(
+  DiagnosticCode _generateError(String problem) => LintCode(
         name: _RuleConstants.lintName,
         problemMessage: problem,
-        errorSeverity: ErrorSeverity.ERROR,
+        errorSeverity: DiagnosticSeverity.ERROR,
       );
 
   Set<String> _checkFieldsForFull(Set<String> fieldNames, Iterable<MapLiteralEntry> mapEntries) {
@@ -110,7 +111,7 @@ class FullMappedFields extends DartLintRule {
     return fieldNames.where((String fieldName) => !valuesNames.contains(fieldName)).toSet();
   }
 
-  void _checkKeyAndName(Set<String> fieldNames, Iterable<MapLiteralEntry> mapEntries, ErrorReporter reporter) {
+  void _checkKeyAndName(Set<String> fieldNames, Iterable<MapLiteralEntry> mapEntries, DiagnosticReporter reporter) {
     for (final MapLiteralEntry entry in mapEntries) {
       if (entry.value is SimpleIdentifier) {
         final String key = (entry.key as SimpleStringLiteral).stringValue ?? '';
@@ -132,8 +133,8 @@ class _MissGetterFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) async {
     final TypeProvider typeProvider = (await resolver.getResolvedUnitResult()).typeProvider;
     context.registry.addClassDeclaration((ClassDeclaration node) {
@@ -182,8 +183,8 @@ class _MissNamingFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addMapLiteralEntry((MapLiteralEntry entry) {
       if (!analysisError.sourceRange.intersects(entry.sourceRange) ||
@@ -211,8 +212,8 @@ class _NotAllFieldsFix extends DartFix {
     CustomLintResolver resolver,
     ChangeReporter reporter,
     CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
+    Diagnostic analysisError,
+    List<Diagnostic> others,
   ) {
     context.registry.addExpressionFunctionBody((ExpressionFunctionBody body) {
       if (!analysisError.sourceRange.intersects(body.sourceRange) ||
