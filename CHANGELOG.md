@@ -1,3 +1,13 @@
+## 2.0.0
+### Breaking Changes:
+- Migrated from `custom_lint` to `analysis_server_plugin`
+- Minimum Dart SDK version bumped to 3.10.0
+- `no_magic_numbers` rule now enforces stricter checks and no longer allows getters like `100.isNaN`
+
+### New Rules:
+- `no_bang_operator` - prohibits the use of the null assertion operator (!)
+- `use_wildcard_for_unused_parameters` - enforces using wildcard imports for specific packages
+
 ## 1.3.0
 ### New rules:
 - stream_subscription_must_be_disposed — ensures all stream subscriptions are properly disposed. 
@@ -14,6 +24,6 @@
 ## 1.1.0
 - Refactor code
 - New rules: no_magic_number, ensure_dispose_called, new_line_before_return
-- 
+
 ## 1.0.0
 - Initial version.
