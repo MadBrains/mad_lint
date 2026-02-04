@@ -55,8 +55,16 @@ Add the following to your `analysis_options.yaml`:
 
 ```yaml
 plugins:
-  mad_lint:
-    path: /Users/andrejkurakov/StudioProjects/mad_lint
+  mad_lint: ^2.0.0
+```
+
+### Configuration
+
+You can enable/disable specific rules:
+
+```yaml
+plugins:
+  mad_lint: ^2.0.0
     diagnostics:
       stream_subscription_must_be_disposed: true
       newline_before_return: true

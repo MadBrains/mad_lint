@@ -1,7 +1,16 @@
 name: mad_lint
-description: A sample command-line application with basic argument parsing.
+description: A comprehensive Dart/Flutter lint plugin with rules for state management, resource disposal, and code quality.
 version: 2.0.0
-publish_to: none
+
+homepage: https://github.com/MadBrains/mad_lint
+repository: https://github.com/MadBrains/mad_lint
+issue_tracker: https://github.com/MadBrains/mad_lint/issues
+
+topics:
+  - lint
+  - analyzer
+  - flutter
+  - static-analysis
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
