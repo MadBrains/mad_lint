@@ -1,7 +1,6 @@
 part of 'ensure_dispose_call.dart';
 
 class AddMissingDisposeCallsFix extends ResolvedCorrectionProducer {
-
   AddMissingDisposeCallsFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.ensureDispose.addMissingDisposeCalls',
@@ -18,12 +17,14 @@ class AddMissingDisposeCallsFix extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final MethodDeclaration? disposeMethod = node.thisOrAncestorOfType<MethodDeclaration>();
+    final MethodDeclaration? disposeMethod = node
+        .thisOrAncestorOfType<MethodDeclaration>();
     if (disposeMethod == null) return;
     if (disposeMethod.name.lexeme != 'dispose') return;
     if (disposeMethod.body is! BlockFunctionBody) return;
 
-    final ClassDeclaration? classDecl = disposeMethod.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = disposeMethod
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final ClassElement? classEl = classDecl.declaredFragment?.element;
@@ -35,7 +36,8 @@ class AddMissingDisposeCallsFix extends ResolvedCorrectionProducer {
     final BlockFunctionBody body = disposeMethod.body as BlockFunctionBody;
     final Set<String> disposed = _collectDisposedFieldNames(body);
 
-    final List<String> missing = fields.difference(disposed).toList(growable: false)..sort();
+    final List<String> missing =
+        fields.difference(disposed).toList(growable: false)..sort();
     if (missing.isEmpty) return;
 
     final int insertOffset = body.block.leftBracket.end; // сразу после '{'
@@ -47,7 +49,10 @@ class AddMissingDisposeCallsFix extends ResolvedCorrectionProducer {
     }
 
     await builder.addDartFileEdit(file, (DartFileEditBuilder edit) {
-      edit.addInsertion(insertOffset, (DartEditBuilder w) => w.write(insertion.toString()));
+      edit.addInsertion(
+        insertOffset,
+        (DartEditBuilder w) => w.write(insertion.toString()),
+      );
       try {
         edit.format(classDecl.sourceRange);
       } catch (_) {}

@@ -14,10 +14,7 @@ part 'add_disposable_to_fix.dart';
 
 class StreamSubscriptionMustBeDisposedRule extends AnalysisRule {
   StreamSubscriptionMustBeDisposedRule()
-      : super(
-    name: _RuleConstants.name,
-    description: _RuleConstants.problem,
-  );
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -29,13 +26,15 @@ class StreamSubscriptionMustBeDisposedRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addMethodInvocation(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-
   const _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
@@ -46,7 +45,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (node.methodName.name != 'listen') return;
 
     final AstNode? parent = node.parent;
-    if (parent is! MethodInvocation || parent.methodName.name != 'addDisposableTo') {
+    if (parent is! MethodInvocation ||
+        parent.methodName.name != 'addDisposableTo') {
       rule.reportAtNode(node);
     }
   }

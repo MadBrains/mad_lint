@@ -11,13 +11,12 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:mad_lint/rules/full_mapped_fields/mapped_fields_shared.dart';
-import 'package:mad_lint/utils/utils.dart';
 
 part 'add_missing_mapped_fields_fix.dart';
 
 class MappedFieldsNotAllFieldsRule extends AnalysisRule {
   MappedFieldsNotAllFieldsRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -29,7 +28,10 @@ class MappedFieldsNotAllFieldsRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }

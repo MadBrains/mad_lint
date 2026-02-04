@@ -11,13 +11,12 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:mad_lint/rules/full_copy_with_for_state/copy_with_shared.dart';
-import 'package:mad_lint/utils/utils.dart';
 
 part 'complete_copy_with_fix.dart';
 
 class IncompleteCopyWithForStatesRule extends AnalysisRule {
   IncompleteCopyWithForStatesRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -29,7 +28,10 @@ class IncompleteCopyWithForStatesRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }

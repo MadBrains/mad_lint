@@ -8,10 +8,7 @@ import 'package:analyzer/error/error.dart';
 
 class NoMagicNumberRule extends AnalysisRule {
   NoMagicNumberRule()
-      : super(
-    name: _RuleConstants.name,
-    description: _RuleConstants.problem,
-  );
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -25,7 +22,10 @@ class NoMagicNumberRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     final _Visitor v = _Visitor(this);
     registry.addIntegerLiteral(this, v);
     registry.addDoubleLiteral(this, v);
@@ -95,7 +95,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (gp is SetOrMapLiteral && gp.isConst) return true;
 
     // const constructor invocation: const Foo(123)
-    final InstanceCreationExpression? ice = lit.thisOrAncestorOfType<InstanceCreationExpression>();
+    final InstanceCreationExpression? ice = lit
+        .thisOrAncestorOfType<InstanceCreationExpression>();
     if (ice != null) {
       if (ice.isConst) return true;
 

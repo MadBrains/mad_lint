@@ -10,11 +10,15 @@ class CopyWithField {
 }
 
 class MissingData {
-  const MissingData({required this.constructorFields, required this.paramsFields});
+  const MissingData({
+    required this.constructorFields,
+    required this.paramsFields,
+  });
   final List<CopyWithField> constructorFields;
   final List<CopyWithField> paramsFields;
 
-  bool get isNotEmpty => constructorFields.isNotEmpty || paramsFields.isNotEmpty;
+  bool get isNotEmpty =>
+      constructorFields.isNotEmpty || paramsFields.isNotEmpty;
 }
 
 class CopyWithAnalysis {
@@ -40,17 +44,19 @@ class CopyWithConfig {
 }
 
 bool isTargetStateClass(ClassDeclaration node) =>
-    node.name.lexeme.endsWith(CopyWithConfig.patternSuffix);
+    node.namePart.typeName.lexeme.endsWith(CopyWithConfig.patternSuffix);
 
 List<CopyWithField> instanceFields(ClassElement classEl) {
   final List<CopyWithField> out = <CopyWithField>[];
   for (final FieldElement field in classEl.fields) {
-    if (field.isStatic || field.isSynthetic) continue;
+    if (field.isStatic || !field.isOriginDeclaration) continue;
     final String typeText = field.type.getDisplayString();
-    out.add(CopyWithField(
-      name: field.displayName,
-      type: typeText.isEmpty ? CopyWithConfig.defaultType : typeText,
-    ));
+    out.add(
+      CopyWithField(
+        name: field.displayName,
+        type: typeText.isEmpty ? CopyWithConfig.defaultType : typeText,
+      ),
+    );
   }
   return out;
 }
@@ -58,7 +64,7 @@ List<CopyWithField> instanceFields(ClassElement classEl) {
 /// Берём поля, которые реально участвуют в создании через `this.<field>` / `super.<field>`
 /// из "главного" конструктора (без имени). При желании можно расширить до всех ctor.
 Set<String> constructorFieldFormals(ClassDeclaration node) {
-  final ConstructorDeclaration? ctor = node.members
+  final ConstructorDeclaration? ctor = node.classMembers
       .whereType<ConstructorDeclaration>()
       .firstWhereOrNull((ConstructorDeclaration c) => c.name == null);
   if (ctor == null) return <String>{};
@@ -66,7 +72,9 @@ Set<String> constructorFieldFormals(ClassDeclaration node) {
   final Set<String> out = <String>{};
 
   for (final FormalParameter param in ctor.parameters.parameters) {
-    final FormalParameter inner = param is DefaultFormalParameter ? param.parameter : param;
+    final FormalParameter inner = param is DefaultFormalParameter
+        ? param.parameter
+        : param;
 
     if (inner is FieldFormalParameter) {
       out.add(inner.name.lexeme);
@@ -78,7 +86,9 @@ Set<String> constructorFieldFormals(ClassDeclaration node) {
   return out;
 }
 
-InstanceCreationExpression? findReturnedInstanceCreation(MethodDeclaration method) {
+InstanceCreationExpression? findReturnedInstanceCreation(
+  MethodDeclaration method,
+) {
   final FunctionBody body = method.body;
 
   // => ClassName(...)
@@ -101,14 +111,24 @@ InstanceCreationExpression? findReturnedInstanceCreation(MethodDeclaration metho
 }
 
 MissingData computeMissing(
-    MethodDeclaration copyWithMethod,
-    List<CopyWithField> allFields,
-    Set<String> ctorFields,
-    ) {
-  final Map<String, CopyWithField> fieldByName = <String, CopyWithField>{for (final CopyWithField f in allFields) f.name: f};
+  MethodDeclaration copyWithMethod,
+  List<CopyWithField> allFields,
+  Set<String> ctorFields,
+) {
+  final Map<String, CopyWithField> fieldByName = <String, CopyWithField>{
+    for (final CopyWithField f in allFields) f.name: f,
+  };
 
-  final List<CopyWithField> missingParams = _missingCopyWithParameters(copyWithMethod, fieldByName, ctorFields);
-  final List<CopyWithField> missingCtorArgs = _missingReturnedFields(copyWithMethod, fieldByName, ctorFields);
+  final List<CopyWithField> missingParams = _missingCopyWithParameters(
+    copyWithMethod,
+    fieldByName,
+    ctorFields,
+  );
+  final List<CopyWithField> missingCtorArgs = _missingReturnedFields(
+    copyWithMethod,
+    fieldByName,
+    ctorFields,
+  );
 
   return MissingData(
     constructorFields: missingCtorArgs,
@@ -117,16 +137,18 @@ MissingData computeMissing(
 }
 
 List<CopyWithField> _missingCopyWithParameters(
-    MethodDeclaration method,
-    Map<String, CopyWithField> fieldByName,
-    Set<String> ctorFields,
-    ) {
+  MethodDeclaration method,
+  Map<String, CopyWithField> fieldByName,
+  Set<String> ctorFields,
+) {
   final Set<String> params = <String>{};
 
   final FormalParameterList? list = method.parameters;
   if (list != null) {
     for (final FormalParameter param in list.parameters) {
-      final FormalParameter inner = param is DefaultFormalParameter ? param.parameter : param;
+      final FormalParameter inner = param is DefaultFormalParameter
+          ? param.parameter
+          : param;
       final String? name = inner.name?.lexeme;
       if (name != null) params.add(name);
     }
@@ -143,11 +165,13 @@ List<CopyWithField> _missingCopyWithParameters(
 }
 
 List<CopyWithField> _missingReturnedFields(
-    MethodDeclaration method,
-    Map<String, CopyWithField> fieldByName,
-    Set<String> ctorFields,
-    ) {
-  final InstanceCreationExpression? creation = findReturnedInstanceCreation(method);
+  MethodDeclaration method,
+  Map<String, CopyWithField> fieldByName,
+  Set<String> ctorFields,
+) {
+  final InstanceCreationExpression? creation = findReturnedInstanceCreation(
+    method,
+  );
   if (creation == null) return const <CopyWithField>[];
 
   final Set<String> returned = <String>{};
@@ -183,17 +207,20 @@ CopyWithAnalysis? analyze(ClassDeclaration node) {
   final MethodDeclaration? copyWith = node.getMethod(CopyWithConfig.methodName);
   if (copyWith == null) {
     return CopyWithAnalysis(
-      className: node.name.lexeme,
+      className: node.namePart.typeName.lexeme,
       fields: fields,
       ctorFields: ctorFields,
       copyWithMethod: null,
-      missing: const MissingData(constructorFields: <CopyWithField>[], paramsFields: <CopyWithField>[]),
+      missing: const MissingData(
+        constructorFields: <CopyWithField>[],
+        paramsFields: <CopyWithField>[],
+      ),
     );
   }
 
   final MissingData missing = computeMissing(copyWith, fields, ctorFields);
   return CopyWithAnalysis(
-    className: node.name.lexeme,
+    className: node.namePart.typeName.lexeme,
     fields: fields,
     ctorFields: ctorFields,
     copyWithMethod: copyWith,

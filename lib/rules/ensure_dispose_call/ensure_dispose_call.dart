@@ -11,6 +11,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:mad_lint/utils/analyzer_extensions/class_node_extension.dart';
 import 'package:mad_lint/utils/utils.dart';
 
 part 'add_dispose_method_fix.dart';
@@ -18,7 +19,7 @@ part 'add_missing_dispose_calls_fix.dart';
 
 class EnsureDisposeCalledRule extends AnalysisRule {
   EnsureDisposeCalledRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -30,7 +31,10 @@ class EnsureDisposeCalledRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }
@@ -44,19 +48,23 @@ class _Visitor extends SimpleAstVisitor<void> {
     final ClassElement? classEl = node.declaredFragment?.element;
     if (classEl == null) return;
 
-    final Set<String> fieldsNeedingDispose = _fieldsNeedingDispose(classEl, node);
+    final Set<String> fieldsNeedingDispose = _fieldsNeedingDispose(
+      classEl,
+      node,
+    );
     if (fieldsNeedingDispose.isEmpty) return;
 
     final MethodDeclaration? disposeMethod = node.getMethod('dispose');
 
     if (disposeMethod == null || disposeMethod.body is! BlockFunctionBody) {
-      // Репортим один диагностик на класс: “нет dispose”
-      rule.reportAtToken(node.name);
+      // Репортим один диагностик на класс: "нет dispose"
+      rule.reportAtToken(node.namePart.typeName);
       return;
     }
 
-    final Set<String> disposedNames =
-    _collectDisposedFieldNames(disposeMethod.body as BlockFunctionBody);
+    final Set<String> disposedNames = _collectDisposedFieldNames(
+      disposeMethod.body as BlockFunctionBody,
+    );
 
     final Set<String> missing = fieldsNeedingDispose.difference(disposedNames);
     if (missing.isEmpty) return;
@@ -97,7 +105,6 @@ Set<String> _collectDisposedFieldNames(BlockFunctionBody body) {
 
 /// Собирает имена полей, для которых встречается вызов dispose().
 class _DisposeCallCollector extends RecursiveAstVisitor<void> {
-
   final Set<String> disposed = <String>{};
 
   @override
@@ -142,7 +149,9 @@ class _DisposeCallCollector extends RecursiveAstVisitor<void> {
     }
 
     // x?.dispose(), x!.dispose()
-    if (target is ParenthesizedExpression) return _extractTargetName(target.expression);
+    if (target is ParenthesizedExpression) {
+      return _extractTargetName(target.expression);
+    }
     if (target is PostfixExpression && target.operator.lexeme == '!') {
       return _extractTargetName(target.operand);
     }
@@ -152,13 +161,13 @@ class _DisposeCallCollector extends RecursiveAstVisitor<void> {
 }
 
 Set<String> _fieldsNeedingDispose(
-    ClassElement classEl,
-    ClassDeclaration classDecl,
-    ) {
+  ClassElement classEl,
+  ClassDeclaration classDecl,
+) {
   final Map<String, FieldElement> disposableFields = <String, FieldElement>{
     for (final FieldElement field in classEl.fields)
       if (!field.isStatic &&
-          !field.isSynthetic &&
+          field.isOriginDeclaration &&
           _typeHasDispose(field.type))
         field.displayName: field,
   };
@@ -178,7 +187,8 @@ Set<String> _fieldsNeedingDispose(
   }
 
   /// 2️⃣ initializer list конструктора
-  for (final ConstructorDeclaration ctor in classDecl.members.whereType<ConstructorDeclaration>()) {
+  for (final ConstructorDeclaration ctor
+      in classDecl.classMembers.whereType<ConstructorDeclaration>()) {
     for (final ConstructorInitializer init in ctor.initializers) {
       if (init is ConstructorFieldInitializer) {
         final String name = init.fieldName.name;

@@ -16,7 +16,7 @@ part 'fix_mapped_fields_key_fix.dart';
 
 class MappedFieldsKeyValueMismatchRule extends AnalysisRule {
   MappedFieldsKeyValueMismatchRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -28,7 +28,10 @@ class MappedFieldsKeyValueMismatchRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addMapLiteralEntry(this, _Visitor(this));
   }
 }

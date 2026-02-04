@@ -23,4 +23,3 @@ extension TokenExt on Token {
   /// - `int`: The offset of the previous token.
   int get previousOffset => offset - 1;
 }
-

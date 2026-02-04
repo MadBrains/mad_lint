@@ -85,7 +85,7 @@ Set<String> _finalInstanceFieldNames(ClassElement classEl) {
     final String fieldName = field.displayName;
     if (!field.isStatic &&
         field.isFinal &&
-        !field.isSynthetic &&
+        field.isOriginDeclaration &&
         fieldName.isNotEmpty) {
       fields.add(fieldName);
     }
@@ -95,7 +95,7 @@ Set<String> _finalInstanceFieldNames(ClassElement classEl) {
 }
 
 MethodDeclaration? _findPropsGetter(ClassDeclaration node) {
-  return node.members.whereType<MethodDeclaration>().firstWhereOrNull(
+  return node.classMembers.whereType<MethodDeclaration>().firstWhereOrNull(
     (MethodDeclaration m) => m.isGetter && m.name.lexeme == 'props',
   );
 }
