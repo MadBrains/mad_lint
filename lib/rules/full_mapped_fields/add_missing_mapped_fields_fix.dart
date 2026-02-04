@@ -1,7 +1,6 @@
 part of 'mapped_fields_not_all_fields_rule.dart';
 
 class AddMissingMappedFieldsFix extends ResolvedCorrectionProducer {
-
   AddMissingMappedFieldsFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.mappedFields.addMissingFields',
@@ -13,15 +12,21 @@ class AddMissingMappedFieldsFix extends ResolvedCorrectionProducer {
   FixKind get fixKind => _kind;
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final MethodDeclaration? getter = node.thisOrAncestorOfType<MethodDeclaration>();
+    final MethodDeclaration? getter = node
+        .thisOrAncestorOfType<MethodDeclaration>();
     if (getter == null) return;
-    if (!getter.isGetter || getter.name.lexeme != MappedFieldsConfig.mappedGetterName) return;
+    if (!getter.isGetter ||
+        getter.name.lexeme != MappedFieldsConfig.mappedGetterName) {
+      return;
+    }
 
-    final ClassDeclaration? classDecl = getter.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = getter
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final Set<String> fields = instanceFieldNames(classDecl);

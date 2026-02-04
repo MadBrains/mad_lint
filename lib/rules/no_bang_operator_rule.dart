@@ -8,10 +8,7 @@ import 'package:analyzer/error/error.dart';
 
 class NoBangOperatorRule extends AnalysisRule {
   NoBangOperatorRule()
-      : super(
-    name: _RuleConstants.name,
-    description: _RuleConstants.problem,
-  );
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -24,9 +21,9 @@ class NoBangOperatorRule extends AnalysisRule {
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry,
-      RuleContext context,
-      ) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addPostfixExpression(this, _Visitor(this));
   }
 }

@@ -10,13 +10,13 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:mad_lint/rules/full_mapped_fields/mapped_fields_shared.dart';
-import 'package:mad_lint/utils/utils.dart';
+import 'package:mad_lint/utils/analyzer_extensions/class_node_extension.dart';
 
 part 'add_mapped_fields_getter_fix.dart';
 
 class MissingMappedFieldsGetterRule extends AnalysisRule {
   MissingMappedFieldsGetterRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -28,7 +28,10 @@ class MissingMappedFieldsGetterRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }
@@ -46,7 +49,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
     final MethodDeclaration? getter = findMappedGetter(node);
     if (getter == null) {
-      rule.reportAtToken(node.name);
+      rule.reportAtToken(node.namePart.typeName);
     }
   }
 }

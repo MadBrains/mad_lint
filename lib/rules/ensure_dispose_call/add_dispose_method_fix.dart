@@ -1,7 +1,6 @@
 part of 'ensure_dispose_call.dart';
 
 class AddDisposeMethodFix extends ResolvedCorrectionProducer {
-
   AddDisposeMethodFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.ensureDispose.addDisposeMethod',
@@ -18,7 +17,8 @@ class AddDisposeMethodFix extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final ClassDeclaration? classDecl = node.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = node
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final ClassElement? classEl = classDecl.declaredFragment?.element;
@@ -28,13 +28,17 @@ class AddDisposeMethodFix extends ResolvedCorrectionProducer {
     final bool hasDispose = classDecl.getMethod('dispose') != null;
     if (hasDispose) return;
 
-    final List<String> fields = _fieldsNeedingDispose(classEl, classDecl).toList()..sort();
+    final List<String> fields = _fieldsNeedingDispose(
+      classEl,
+      classDecl,
+    ).toList()..sort();
     if (fields.isEmpty) return;
 
     // куда вставлять: перед build(), иначе перед закрывающей скобкой класса
     final MethodDeclaration? buildMethod = classDecl.getMethod('build');
 
-    final int insertOffset = buildMethod?.offset ?? classDecl.rightBracket.offset;
+    final int insertOffset =
+        buildMethod?.offset ?? classDecl.classRightBracket.offset;
 
     final StringBuffer buffer = StringBuffer()
       ..writeln()

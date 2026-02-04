@@ -8,7 +8,7 @@ import 'package:mad_lint/rules/full_mapped_fields/mapped_fields_shared.dart';
 
 class MappedFieldsMustReturnMapRule extends AnalysisRule {
   MappedFieldsMustReturnMapRule()
-      : super(name: _RuleConstants.name, description: _RuleConstants.problem);
+    : super(name: _RuleConstants.name, description: _RuleConstants.problem);
 
   static const LintCode code = LintCode(
     _RuleConstants.name,
@@ -20,7 +20,10 @@ class MappedFieldsMustReturnMapRule extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }

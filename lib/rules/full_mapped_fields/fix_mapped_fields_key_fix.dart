@@ -1,8 +1,6 @@
-
 part of 'mapped_fields_key_value_mismatch_rule.dart';
 
 class FixMappedFieldsKeyFix extends ResolvedCorrectionProducer {
-
   FixMappedFieldsKeyFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.mappedFields.fixKey',
@@ -14,7 +12,8 @@ class FixMappedFieldsKeyFix extends ResolvedCorrectionProducer {
   FixKind get fixKind => _kind;
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

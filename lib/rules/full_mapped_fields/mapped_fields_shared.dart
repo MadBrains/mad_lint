@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:collection/collection.dart';
+import 'package:mad_lint/utils/analyzer_extensions/class_node_extension.dart';
 
 class MappedFieldsConfig {
   static const String stringifyMixinName = 'Stringify';
@@ -7,10 +8,15 @@ class MappedFieldsConfig {
 }
 
 bool hasStringifyMixin(ClassDeclaration node) =>
-    node.withClause?.mixinTypes.any((NamedType t) => t.name.lexeme == MappedFieldsConfig.stringifyMixinName) == true;
+    node.withClause?.mixinTypes.any(
+      (NamedType t) => t.name.lexeme == MappedFieldsConfig.stringifyMixinName,
+    ) ==
+    true;
 
-Iterable<FieldDeclaration> instanceFieldDecls(ClassDeclaration node) =>
-    node.members.whereType<FieldDeclaration>().where((FieldDeclaration f) => !f.isStatic);
+Iterable<FieldDeclaration> instanceFieldDecls(ClassDeclaration node) => node
+    .classMembers
+    .whereType<FieldDeclaration>()
+    .where((FieldDeclaration f) => !f.isStatic);
 
 Set<String> instanceFieldNames(ClassDeclaration node) {
   final Set<String> out = <String>{};
@@ -23,8 +29,9 @@ Set<String> instanceFieldNames(ClassDeclaration node) {
 }
 
 MethodDeclaration? findMappedGetter(ClassDeclaration node) {
-  return node.members.whereType<MethodDeclaration>().firstWhereOrNull(
-        (MethodDeclaration m) => m.isGetter && m.name.lexeme == MappedFieldsConfig.mappedGetterName,
+  return node.classMembers.whereType<MethodDeclaration>().firstWhereOrNull(
+    (MethodDeclaration m) =>
+        m.isGetter && m.name.lexeme == MappedFieldsConfig.mappedGetterName,
   );
 }
 

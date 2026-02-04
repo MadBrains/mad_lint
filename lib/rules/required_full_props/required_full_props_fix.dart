@@ -1,7 +1,6 @@
 part of 'required_full_props.dart';
 
 class RequiredFullPropsFix extends ResolvedCorrectionProducer {
-
   RequiredFullPropsFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.requiredFullProps.addMissing',
@@ -18,11 +17,12 @@ class RequiredFullPropsFix extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final MethodDeclaration? propsGetter =
-    node.thisOrAncestorOfType<MethodDeclaration>();
+    final MethodDeclaration? propsGetter = node
+        .thisOrAncestorOfType<MethodDeclaration>();
     if (propsGetter == null) return;
 
-    final ClassDeclaration? classDecl = propsGetter.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = propsGetter
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final ClassElement? classEl = classDecl.declaredFragment?.element;
@@ -44,8 +44,8 @@ class RequiredFullPropsFix extends ResolvedCorrectionProducer {
     final bool usesThisStyle = _propsUsesThisPrefix(list);
 
     // Если в списке есть ...super.props, добавим после него; иначе — перед ']'
-    final int insertOffset = _findOffsetAfterSuperPropsSpread(list) ??
-        list.rightBracket.offset;
+    final int insertOffset =
+        _findOffsetAfterSuperPropsSpread(list) ?? list.rightBracket.offset;
 
     final String insertion = _buildInsertion(
       list: list,
@@ -139,7 +139,9 @@ class RequiredFullPropsFix extends ResolvedCorrectionProducer {
       return listEndsWithComma ? ' ' : ', ';
     })();
 
-    final String items = fields.map((String f) => usesThisStyle ? 'this.$f' : f).join(', ');
+    final String items = fields
+        .map((String f) => usesThisStyle ? 'this.$f' : f)
+        .join(', ');
     return '$prefixComma$items';
   }
 }

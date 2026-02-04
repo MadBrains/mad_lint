@@ -1,7 +1,6 @@
 part of 'missing_copy_with_rule.dart';
 
 class AddCopyWithMethodFix extends ResolvedCorrectionProducer {
-
   AddCopyWithMethodFix({required super.context});
 
   static const FixKind _kind = FixKind(
@@ -14,11 +13,13 @@ class AddCopyWithMethodFix extends ResolvedCorrectionProducer {
   FixKind get fixKind => _kind;
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final ClassDeclaration? classDecl = node.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = node
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final CopyWithAnalysis? result = analyze(classDecl);
@@ -26,14 +27,16 @@ class AddCopyWithMethodFix extends ResolvedCorrectionProducer {
 
     if (result.copyWithMethod != null) return;
 
-    final int insertOffset = classDecl.rightBracket.offset;
+    final int insertOffset = classDecl.classRightBracket.offset;
 
     final StringBuffer buf = StringBuffer()
       ..writeln()
       ..writeln('  ${result.className} ${CopyWithConfig.methodName}({');
 
     for (final CopyWithField field in result.fields) {
-      final String type = field.type.endsWith('?') ? field.type : '${field.type}?';
+      final String type = field.type.endsWith('?')
+          ? field.type
+          : '${field.type}?';
       buf.writeln('    $type ${field.name},');
     }
 

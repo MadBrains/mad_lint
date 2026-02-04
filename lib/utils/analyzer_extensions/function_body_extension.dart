@@ -20,7 +20,8 @@ extension FunctionBlockBodyExt on FunctionBody {
   ///
   /// **Return value**:
   /// - `ExpressionFunctionBody?`: The function body of type [ExpressionFunctionBody], or `null` if not applicable.
-  ExpressionFunctionBody? getExpressionBody() => getNodeOfExactType<ExpressionFunctionBody>();
+  ExpressionFunctionBody? getExpressionBody() =>
+      getNodeOfExactType<ExpressionFunctionBody>();
 }
 
 /// Extension for the [BlockFunctionBody] class from the [analyzer] package.
@@ -33,7 +34,10 @@ extension BlockFunctionBodyExt on BlockFunctionBody {
   /// **Return value**:
   /// - `ReturnStatement?`: The return statement from the function block, or `null` if not found.
   ReturnStatement? getReturnStatement() =>
-      block.statements.firstWhereOrNull((Statement statement) => statement is ReturnStatement) as ReturnStatement?;
+      block.statements.firstWhereOrNull(
+            (Statement statement) => statement is ReturnStatement,
+          )
+          as ReturnStatement?;
 
   /// Returns the expression from the return statement if it matches the type [T].
   ///

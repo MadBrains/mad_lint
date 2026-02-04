@@ -4,12 +4,12 @@ version: 2.0.0
 publish_to: none
 
 environment:
-  sdk: ^3.10.0
+  sdk: '>=3.10.0 <4.0.0'
 
 dependencies:
   args: ^2.7.0
   analysis_server_plugin: ^0.3.4
-  analyzer: ^9.0.0
+  analyzer: ^10.0.0
 
 dev_dependencies:
   lints: ^6.0.0

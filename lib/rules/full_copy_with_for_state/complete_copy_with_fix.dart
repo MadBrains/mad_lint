@@ -1,7 +1,6 @@
 part of 'incomplete_copy_with_rule.dart';
 
 class CompleteCopyWithFix extends ResolvedCorrectionProducer {
-
   CompleteCopyWithFix({required super.context});
   static const FixKind _kind = FixKind(
     'mad_lint.fix.copyWith.complete',
@@ -13,15 +12,18 @@ class CompleteCopyWithFix extends ResolvedCorrectionProducer {
   FixKind get fixKind => _kind;
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final MethodDeclaration? method = node.thisOrAncestorOfType<MethodDeclaration>();
+    final MethodDeclaration? method = node
+        .thisOrAncestorOfType<MethodDeclaration>();
     if (method == null) return;
     if (method.name.lexeme != CopyWithConfig.methodName) return;
 
-    final ClassDeclaration? classDecl = method.thisOrAncestorOfType<ClassDeclaration>();
+    final ClassDeclaration? classDecl = method
+        .thisOrAncestorOfType<ClassDeclaration>();
     if (classDecl == null) return;
 
     final CopyWithAnalysis? result = analyze(classDecl);
@@ -34,19 +36,39 @@ class CompleteCopyWithFix extends ResolvedCorrectionProducer {
     if (!missing.isNotEmpty) return;
 
     final FormalParameterList? paramsList = copyWith.parameters;
-    final InstanceCreationExpression? creation = findReturnedInstanceCreation(copyWith);
+    final InstanceCreationExpression? creation = findReturnedInstanceCreation(
+      copyWith,
+    );
 
     await builder.addDartFileEdit(file, (DartFileEditBuilder edit) {
       // 1) дополняем параметры
       if (paramsList != null && missing.paramsFields.isNotEmpty) {
-        final Token endToken = paramsList.rightParenthesis;
+        // Для именованных параметров нужно вставлять перед rightDelimiter (}),
+        // а не перед rightParenthesis ())
+        final Token? rightDelimiter = paramsList.rightDelimiter;
+        final Token endToken = rightDelimiter ?? paramsList.rightParenthesis;
         final Token? prev = endToken.previous;
-        final bool needsComma = prev != null && prev.type != TokenType.COMMA && paramsList.parameters.isNotEmpty;
+        final bool needsComma =
+            prev != null &&
+            prev.type != TokenType.COMMA &&
+            paramsList.parameters.isNotEmpty;
 
-        final StringBuffer buf = StringBuffer(needsComma ? ', ' : '');
+        final StringBuffer buf = StringBuffer();
+        // Если нет фигурных скобок для именованных параметров, добавляем их
+        final bool hasNamedBraces = rightDelimiter != null;
+        if (!hasNamedBraces) {
+          buf.write('{');
+        } else if (needsComma) {
+          buf.write(', ');
+        }
+
         for (final CopyWithField f in missing.paramsFields) {
           final String t = f.type.endsWith('?') ? f.type : '${f.type}?';
           buf.writeln('$t ${f.name},');
+        }
+
+        if (!hasNamedBraces) {
+          buf.write('}');
         }
         edit.addSimpleInsertion(endToken.offset, buf.toString());
       }
@@ -58,7 +80,9 @@ class CompleteCopyWithFix extends ResolvedCorrectionProducer {
         final Token? prev = endToken.previous;
 
         final bool needsComma =
-            prev != null && prev.type != TokenType.COMMA && args.arguments.isNotEmpty;
+            prev != null &&
+            prev.type != TokenType.COMMA &&
+            args.arguments.isNotEmpty;
 
         final StringBuffer buf = StringBuffer(needsComma ? ', ' : '');
         for (final CopyWithField f in missing.constructorFields) {
