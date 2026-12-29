@@ -78,7 +78,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (parent is IndexExpression) return true;
 
     // Конструкторные значения по умолчанию
-    if (lit.thisOrAncestorOfType<DefaultFormalParameter>() != null) return true;
+    if (lit.thisOrAncestorOfType<FormalParameterDefaultClause>() != null) return true;
 
     // enum Foo.bar(1)
     if (lit.thisOrAncestorOfType<EnumConstantArguments>() != null) return true;

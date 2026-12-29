@@ -72,14 +72,10 @@ Set<String> constructorFieldFormals(ClassDeclaration node) {
   final Set<String> out = <String>{};
 
   for (final FormalParameter param in ctor.parameters.parameters) {
-    final FormalParameter inner = param is DefaultFormalParameter
-        ? param.parameter
-        : param;
-
-    if (inner is FieldFormalParameter) {
-      out.add(inner.name.lexeme);
-    } else if (inner is SuperFormalParameter) {
-      out.add(inner.name.lexeme);
+    if (param is FieldFormalParameter) {
+      out.add(param.name.lexeme);
+    } else if (param is SuperFormalParameter) {
+      out.add(param.name.lexeme);
     }
   }
 
@@ -146,10 +142,7 @@ List<CopyWithField> _missingCopyWithParameters(
   final FormalParameterList? list = method.parameters;
   if (list != null) {
     for (final FormalParameter param in list.parameters) {
-      final FormalParameter inner = param is DefaultFormalParameter
-          ? param.parameter
-          : param;
-      final String? name = inner.name?.lexeme;
+      final String? name = param.name?.lexeme;
       if (name != null) params.add(name);
     }
   }
@@ -175,9 +168,9 @@ List<CopyWithField> _missingReturnedFields(
   if (creation == null) return const <CopyWithField>[];
 
   final Set<String> returned = <String>{};
-  for (final Expression arg in creation.argumentList.arguments) {
-    if (arg is NamedExpression) {
-      returned.add(arg.name.label.name);
+  for (final Argument arg in creation.argumentList.arguments) {
+    if (arg is NamedArgument) {
+      returned.add(arg.name.lexeme);
     }
   }
 
